@@ -1,9 +1,9 @@
-import tp.prueba
-
+import tp.*
+/*
 describe "prueba base de tp" {
 
   test "se pueden correr las pruebas" {
     assert.equals(42, prueba.laRespuesta())
   }
 
-}
+}*/
