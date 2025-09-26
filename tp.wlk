@@ -26,6 +26,7 @@ object guitarraFenderStratocaster {
 object trompetaJupiter {
 
   const costoBase = 30
+  var property estaAfinada = false
 /*
   method estaAfinada(temperatura) = 
     if(temperatura.temperatura() >= 20 && temperatura.temperatura() <= 25){
@@ -33,10 +34,20 @@ object trompetaJupiter {
     }
     else
      false  
-*/
+
 
   method estaAfinada(temperatura) =
     temperatura >= 20 && temperatura <= 25
+*/
+/*Agrego a esta afinada como una variable como hicimos en la guitarra para que se 
+pueda modificar dependiendo de la temperatura del ambiente. Faltaria un method
+que afine la trompeta para uno de los test*/
+  method temperaturaAmbiente(temperatura) { 
+    if(temperatura >= 20 && temperatura <= 25){
+      estaAfinada = true
+    }
+    else
+     estaAfinada = false  }
 
   method tieneSordina() = true
 
@@ -51,12 +62,14 @@ object trompetaJupiter {
 
 }
 
+/*
 object temperatura {
 
   var temperatura = 10
 
  
 }
+*/
 
 object pianoBechstein {
 /*

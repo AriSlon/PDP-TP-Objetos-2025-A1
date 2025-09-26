@@ -7,3 +7,52 @@ describe "prueba base de tp" {
   }
 
 }*/
+
+describe "Pruebas de la guitarra" {
+  test "una Fender está afinada" {
+    assert.that(guitarraFenderStratocaster.estaAfinada())
+  }
+
+  test "Costo de una Fender negra es 15" {
+    assert.equals(15, guitarraFenderStratocaster.costo())
+  }
+
+  test "Costo de una Fender Roja es 10" {
+    guitarraFenderStratocaster.color("rojo")
+    assert.equals(10, guitarraFenderStratocaster.costo())
+  }
+
+  test "una Fender es valiosa" {
+    assert.that(guitarraFenderStratocaster.esValiosa())
+  }
+}
+
+describe "Pruebas de la trompeta" {
+  test "Una trompeta Júpiter a una temperatura ambiente de 20 grados está afinada" {
+    trompetaJupiter.temperaturaAmbiente(20)
+    assert.that(trompetaJupiter.estaAfinada())
+  }
+
+  test "Una trompeta Júpiter a una temperatura ambiente de 25 grados está afinada" {
+    trompetaJupiter.temperaturaAmbiente(25)
+    assert.that(trompetaJupiter.estaAfinada())
+  }
+
+  test "Una trompeta Júpiter a una temperatura ambiente de 19 grados no está afinada" {
+    trompetaJupiter.temperaturaAmbiente(19)
+    assert.notThat(trompetaJupiter.estaAfinada())
+  }
+
+  test "Una trompeta Júpiter a una temperatura ambiente de 26 grados no está afinada" {
+    trompetaJupiter.temperaturaAmbiente(26)
+    assert.notThat(trompetaJupiter.estaAfinada())
+  }
+/*
+  test "Una trompeta Júpiter a una temperatura ambiente de 19 grados, si la afinamos, pasa a estar afinada" {
+    
+  }
+
+  test "La trompetaCuesta sin sordina 30 chelines" {
+    trompetaJupiter
+  }*/
+}
