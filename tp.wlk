@@ -1,13 +1,3 @@
-/*
-la guitarra Fender Stratocaster, de color negra, ni hay que afinarla porque siempre suena bien. Su costo es de 15 chelines cuando es negra o 10 en caso contrario. La Fender es valiosa.
-
-la trompeta Jupiter al igual que todas las trompetas necesita afinarse en base a la temperatura ambiente. Si la temperatura está de 20 a 25 grados no hace falta afinarla, en caso contrario el músico que la toca deberá soplar la trompeta para ir calentando el metal hasta lograr la afinación deseada. Sabemos si tiene puesta la sordina, que es un elemento que atenúa o cambia la calidad del sonido que se propaga por la trompeta. Su costo es 30 chelines al que hay que agregarle 5 si tiene puesta la sordina. La trompeta Jupiter no es considerada valiosa.
-
-el piano Bechstein, que por el momento está ubicado en una habitación de 5x5, suena afinado mientras se mantenga en una habitación de más de 20 metros cuadrados. También sabemos la última fecha en que lo revisó un técnico afinador (el piano sale de fábrica revisado por primera vez). Su costo es 2 chelines por el ancho de la habitación en donde está. El piano Bechstein es valioso si está afinado.
-
-el violín Stagg, que comienza afinado pero cada vez que se hace un trémolo (implica mover el arco arriba y abajo muy rápido) comienza a perder algo de afinación: cuando se llega al décimo trémolo el violín queda desafinado. Sabemos el tipo de pintura con el que está laqueado. Su costo es 20 chelines al que le restamos los trémolos que tenga en el momento, pero nunca baja de 15. El violín es valioso si está pintado con laca acrílica.
-
-*/
 object guitarraFenderStratocaster {
   var property color = "negro"
   const property estaAfinada = true
@@ -49,7 +39,11 @@ que afine la trompeta para uno de los test*/
     else
      estaAfinada = false  }
 
-  method tieneSordina() = true
+    method afinarManualmente() {
+      estaAfinada = true
+    }
+
+  var property tieneSordina = true
 
   method costo() =
     if(self.tieneSordina()){
@@ -62,34 +56,88 @@ que afine la trompeta para uno de los test*/
 
 }
 
-/*
-object temperatura {
-
-  var temperatura = 10
-
- 
-}
-*/
-
 object pianoBechstein {
-/*
- method esValioso() =
-    if(estaAfinada(habitacion) = true) {
-      true
-    } else {
-      false
+  var property estaAfinada =  false
+  var property costoBase = 2 * ancho
+  var property ancho = 5
+  var property largo = 5
+
+  method habitacion() {
+    
+    if((largo * ancho) > 20){
+      estaAfinada = true
     }
-  */  
+    else {
+    estaAfinada = false
+    }
+  }
+  method esValioso() {
+    estaAfinada
+  }
+  method costo() = costoBase
+  
+
+
 }
 
-object habitacion {
-  /* pense en especificar bien las condiciones de la habitacion (tamaño) para despues usarlo por
-  referencia en la afinacion y en base en eso en esValiosa*/
+object violinStagg {
+  var property estaAfinada = true
+  var property cantidadDeTremolo = 0
+  const costoBase = 20 
+  var property pintura = "laca Acrilica"
+
+  method hacerTremolo() {
+    cantidadDeTremolo += 1
+    if(cantidadDeTremolo >= 10) estaAfinada = false
+  }
+  
+  method costo() = costoBase -
+    if(cantidadDeTremolo < 5) cantidadDeTremolo
+    else 5
+  
+  method esValiosa() = pintura == "laca Acrilica"
 }
 
-/*
-el piano Bechstein, que por el momento está ubicado en una habitación de 5x5, suena 
-afinado mientras se mantenga en una habitación de más de 20 metros cuadrados. También 
-sabemos la última fecha en que lo revisó un técnico afinador (el piano sale de fábrica 
-revisado por primera vez). Su costo es 2 chelines por el ancho de la habitación en donde 
-está. El piano Bechstein es valioso si está afinado. */
+object johann {
+  var property instrumento = trompetaJupiter
+  var instrumentoCaro = false
+  
+  method esCaro() {
+    if(instrumento.costoBase() > 20){
+       instrumentoCaro = true
+    } else {
+      instrumentoCaro = false
+    }  
+  }
+  method esFeliz(){
+    instrumentoCaro
+  }
+
+}
+
+object wolfgang {
+  
+  method esFeliz(){
+    johann.esFeliz()
+  }
+}
+
+object antonio {
+  var property instrumento = pianoBechstein 
+
+  method esFeliz(){
+    instrumento.esValiosa()
+  }
+}
+
+object giuseppe {
+  var property instrumento = guitarraFenderStratocaster 
+
+  method esFeliz() = instrumento.estaAfinada()
+}
+
+object maddalena {
+  var property instrumento = violinStagg
+  
+  method esFeliz() = (instrumento.costo() % 2) == 0
+}

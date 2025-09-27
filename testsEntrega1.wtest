@@ -47,12 +47,53 @@ describe "Pruebas de la trompeta" {
     trompetaJupiter.temperaturaAmbiente(26)
     assert.notThat(trompetaJupiter.estaAfinada())
   }
-/*
+
   test "Una trompeta Júpiter a una temperatura ambiente de 19 grados, si la afinamos, pasa a estar afinada" {
-    
+    trompetaJupiter.temperaturaAmbiente(19)
+    trompetaJupiter.afinarManualmente()
+    assert.that(trompetaJupiter.estaAfinada())
   }
 
-  test "La trompetaCuesta sin sordina 30 chelines" {
-    trompetaJupiter
-  }*/
+  test "La trompeta cuesta sin sordina 30 chelines" {
+    trompetaJupiter.tieneSordina(false)
+    assert.equals(30, trompetaJupiter.costo()) 
+  }
+
+  test "La trompeta cuesta con sordina 35 chelines" {
+    trompetaJupiter.tieneSordina()
+    assert.equals(35, trompetaJupiter.costo())
+  }
+
+  test "La trompeta no es valiosa" {
+    assert.notThat(trompetaJupiter.esValiosa())
+  }
+}
+
+describe "Pruebas de piano" {
+  
+  test "El piano en una habitación de 5x5 está afinado" {
+    pianoBechstein.habitacion()
+    assert.that(pianoBechstein.estaAfinada())
+  }
+
+  test "El piano en una habitación chica (de 20 metros cuadrados) no está afinado" {
+    pianoBechstein.habitacion()
+    assert.notThat(pianoBechstein.estaAfinada())
+  }
+/*
+  test "El costo del piano en la habitación de 5x5 es de 10" {
+    pianoBechstein.habitacion()
+    assert.equals(10, pianoBechstein.costo())
+  }
+
+  test "El costo del piano en la habitación de 5x5 es de 10" {
+    pianoBechstein.habitacion()
+    assert.equals(10, pianoBechstein.costo())
+  }
+
+  test "El costo del piano en la habitación de 5x5 es de 10" {
+    pianoBechstein.habitacion(25)
+    assert.equals(10, pianoBechstein.costo())
+  }
+  */
 }
