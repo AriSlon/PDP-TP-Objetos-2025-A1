@@ -1,12 +1,4 @@
 import tp.*
-/*
-describe "prueba base de tp" {
-
-  test "se pueden correr las pruebas" {
-    assert.equals(42, prueba.laRespuesta())
-  }
-
-}*/
 
 describe "Pruebas de la guitarra" {
   test "una Fender está afinada" {
@@ -77,23 +69,109 @@ describe "Pruebas de piano" {
   }
 
   test "El piano en una habitación chica (de 20 metros cuadrados) no está afinado" {
+    pianoBechstein.ancho(5)
+    pianoBechstein.largo(4)
     pianoBechstein.habitacion()
     assert.notThat(pianoBechstein.estaAfinada())
   }
-/*
-  test "El costo del piano en la habitación de 5x5 es de 10" {
-    pianoBechstein.habitacion()
-    assert.equals(10, pianoBechstein.costo())
-  }
 
   test "El costo del piano en la habitación de 5x5 es de 10" {
     pianoBechstein.habitacion()
     assert.equals(10, pianoBechstein.costo())
   }
 
-  test "El costo del piano en la habitación de 5x5 es de 10" {
-    pianoBechstein.habitacion(25)
-    assert.equals(10, pianoBechstein.costo())
+  test "El piano es valioso en la habitacion inicial 5X5" {
+    assert.that(pianoBechstein.esValioso())
   }
-  */
+
+  test "El piano movido a una habitación chica (de 20 metros cuadrados) no es valioso" {
+    pianoBechstein.ancho(5)
+    pianoBechstein.largo(4)
+    pianoBechstein.habitacion()
+    assert.notThat(pianoBechstein.esValioso())
+  }
+}
+
+describe "Pruebas Violin" {
+  test "El violín Stagg comienza afinado (0 trémolos)" {
+    assert.that(violinStagg.estaAfinada())
+  }
+
+  test "El violín con 9 trémolos todavía está afinado" {
+    violinStagg.cantidadDeTremolo(9)
+    assert.that(violinStagg.estaAfinada())
+  }
+
+  test "El violín luego de 10 trémolos exactos, queda desafinado" {
+    violinStagg.cantidadDeTremolo(9)
+    violinStagg.hacerTremolo()
+    assert.notThat(violinStagg.estaAfinada())
+  }
+
+  test "El violín tiene un costo inicial de 20 chelines (sin trémolos)" {
+    assert.equals(20, violinStagg.costo())
+  }
+
+  test "Con exactamente 2 trémolos, el violín tiene un costo de 18 chelines" {
+    violinStagg.cantidadDeTremolo(2)
+    assert.equals(18, violinStagg.costo())
+  }
+
+  test "Con 10 trémolos, el violín tiene un costo de 15 chelines (nunca baja de 15)" {
+    violinStagg.cantidadDeTremolo(10)
+    assert.equals(15, violinStagg.costo())
+  }
+
+  test "Pintado con “laca acrílica”, el violín es valioso" {
+    assert.that(violinStagg.esValioso())
+  }
+
+  test "Pintado con “látex satinado”, el violín no es valioso" {
+    violinStagg.pintura("latex satinado")
+    assert.notThat(violinStagg.esValioso())
+  }
+}
+
+describe "Pruebas de musicos" {
+  test "Johann es feliz con una trompeta Jupiter (que es cara)" {
+    johann.esCaro()
+    assert.that(johann.esFeliz())
+  }
+
+  test "Johann no es feliz con un violín Stagg (sin trémolos, que no es cara)" {
+    johann.instrumento(violinStagg)
+    johann.esCaro()
+    assert.notThat(johann.esFeliz())
+  }
+
+  test "Wolfgang es feliz si Johann tiene una trompeta Jupiter" {
+    assert.that(wolfgang.esFeliz())
+  }
+  
+  test "Wolfgang no es feliz si Johann tiene un violín Stagg (sin trémolos)" {
+    johann.instrumento(violinStagg)
+    johann.esCaro()
+    assert.notThat(wolfgang.esFeliz())
+  }
+
+  test "Giuseppe es feliz con una guitarra Fender (que está siempre afinada)" {
+    assert.that(giuseppe.esFeliz())
+  }
+
+  test "Giuseppe no es feliz con un piano Bechstein en una habitación de un metro cuadrado" {
+    pianoBechstein.ancho(1)
+    pianoBechstein.largo(1)
+    pianoBechstein.habitacion()
+    giuseppe.instrumento(pianoBechstein)
+    assert.notThat(giuseppe.esFeliz())
+  }
+
+  test "Maddalena con el violín Stagg sin trémolos es feliz (costo 20, es par)" {
+    assert.that(maddalena.esFeliz())
+  }
+
+  test "Maddalena con el violín Stagg con un trémolo no es feliz (costo 19, es impar)" {
+    violinStagg.hacerTremolo()
+    assert.notThat(maddalena.esFeliz())
+  }
 }

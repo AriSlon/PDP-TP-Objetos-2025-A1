@@ -57,7 +57,7 @@ que afine la trompeta para uno de los test*/
 }
 
 object pianoBechstein {
-  var property estaAfinada =  false
+  var property estaAfinada =  true
   var property costoBase = 2 * ancho
   var property ancho = 5
   var property largo = 5
@@ -71,13 +71,10 @@ object pianoBechstein {
     estaAfinada = false
     }
   }
-  method esValioso() {
-    estaAfinada
-  }
+  method esValioso() = estaAfinada
+  
   method costo() = costoBase
   
-
-
 }
 
 object violinStagg {
@@ -95,39 +92,35 @@ object violinStagg {
     if(cantidadDeTremolo < 5) cantidadDeTremolo
     else 5
   
-  method esValiosa() = pintura == "laca Acrilica"
+  method esValioso() = pintura == "laca Acrilica"
 }
 
 object johann {
   var property instrumento = trompetaJupiter
-  var instrumentoCaro = false
+  var instrumentoCaro = true
   
   method esCaro() {
-    if(instrumento.costoBase() > 20){
+    if(instrumento.costo() > 20){
        instrumentoCaro = true
     } else {
       instrumentoCaro = false
     }  
   }
-  method esFeliz(){
-    instrumentoCaro
-  }
+  method esFeliz() = instrumentoCaro
 
 }
 
 object wolfgang {
   
-  method esFeliz(){
-    johann.esFeliz()
-  }
+  method esFeliz() = johann.esFeliz()
+
 }
 
 object antonio {
   var property instrumento = pianoBechstein 
 
-  method esFeliz(){
-    instrumento.esValiosa()
-  }
+  method esFeliz() = instrumento.esValiosa()
+  
 }
 
 object giuseppe {
