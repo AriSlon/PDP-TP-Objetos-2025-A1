@@ -21,27 +21,27 @@ describe "Pruebas de la guitarra" {
 
 describe "Pruebas de la trompeta" {
   test "Una trompeta Júpiter a una temperatura ambiente de 20 grados está afinada" {
-    trompetaJupiter.temperaturaAmbiente(20)
+    trompetaJupiter.afinar(20)
     assert.that(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 25 grados está afinada" {
-    trompetaJupiter.temperaturaAmbiente(25)
+    trompetaJupiter.afinar(25)
     assert.that(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 19 grados no está afinada" {
-    trompetaJupiter.temperaturaAmbiente(19)
+    trompetaJupiter.afinar(19)
     assert.notThat(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 26 grados no está afinada" {
-    trompetaJupiter.temperaturaAmbiente(26)
+    trompetaJupiter.afinar(26)
     assert.notThat(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 19 grados, si la afinamos, pasa a estar afinada" {
-    trompetaJupiter.temperaturaAmbiente(19)
+    trompetaJupiter.afinar(19)
     trompetaJupiter.afinarManualmente()
     assert.that(trompetaJupiter.estaAfinada())
   }
@@ -64,19 +64,16 @@ describe "Pruebas de la trompeta" {
 describe "Pruebas de piano" {
   
   test "El piano en una habitación de 5x5 está afinado" {
-    pianoBechstein.habitacion()
     assert.that(pianoBechstein.estaAfinada())
   }
 
   test "El piano en una habitación chica (de 20 metros cuadrados) no está afinado" {
-    pianoBechstein.ancho(5)
-    pianoBechstein.largo(4)
-    pianoBechstein.habitacion()
+    habitacion.ancho(5)
+    habitacion.largo(4)
     assert.notThat(pianoBechstein.estaAfinada())
   }
 
   test "El costo del piano en la habitación de 5x5 es de 10" {
-    pianoBechstein.habitacion()
     assert.equals(10, pianoBechstein.costo())
   }
 
@@ -85,9 +82,8 @@ describe "Pruebas de piano" {
   }
 
   test "El piano movido a una habitación chica (de 20 metros cuadrados) no es valioso" {
-    pianoBechstein.ancho(5)
-    pianoBechstein.largo(4)
-    pianoBechstein.habitacion()
+    habitacion.ancho(5)
+    habitacion.largo(4)
     assert.notThat(pianoBechstein.esValioso())
   }
 }
@@ -134,13 +130,11 @@ describe "Pruebas Violin" {
 
 describe "Pruebas de musicos" {
   test "Johann es feliz con una trompeta Jupiter (que es cara)" {
-    johann.esCaro()
     assert.that(johann.esFeliz())
   }
 
   test "Johann no es feliz con un violín Stagg (sin trémolos, que no es cara)" {
     johann.instrumento(violinStagg)
-    johann.esCaro()
     assert.notThat(johann.esFeliz())
   }
 
@@ -150,7 +144,6 @@ describe "Pruebas de musicos" {
   
   test "Wolfgang no es feliz si Johann tiene un violín Stagg (sin trémolos)" {
     johann.instrumento(violinStagg)
-    johann.esCaro()
     assert.notThat(wolfgang.esFeliz())
   }
 
@@ -159,9 +152,8 @@ describe "Pruebas de musicos" {
   }
 
   test "Giuseppe no es feliz con un piano Bechstein en una habitación de un metro cuadrado" {
-    pianoBechstein.ancho(1)
-    pianoBechstein.largo(1)
-    pianoBechstein.habitacion()
+    habitacion.ancho(1)
+    habitacion.largo(1)
     giuseppe.instrumento(pianoBechstein)
     assert.notThat(giuseppe.esFeliz())
   }

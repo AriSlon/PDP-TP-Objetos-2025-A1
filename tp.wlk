@@ -1,83 +1,78 @@
 object guitarraFenderStratocaster {
+
   var property color = "negro"
   const property estaAfinada = true
-  
+  var familia = Cuerdas
+
   method costo() =
     if(self.color() == "negro"){
-       15
+      15
     }
     else
       10
   
   method esValiosa() = true
-   
+
 }
 
 object trompetaJupiter {
 
+  var property tieneSordina = true
   const costoBase = 30
+
   var property estaAfinada = false
-/*
-  method estaAfinada(temperatura) = 
-    if(temperatura.temperatura() >= 20 && temperatura.temperatura() <= 25){
-      true
-    }
-    else
-     false  
 
-
-  method estaAfinada(temperatura) =
-    temperatura >= 20 && temperatura <= 25
-*/
-/*Agrego a esta afinada como una variable como hicimos en la guitarra para que se 
-pueda modificar dependiendo de la temperatura del ambiente. Faltaria un method
-que afine la trompeta para uno de los test*/
-  method temperaturaAmbiente(temperatura) { 
+  method afinar(temperatura){
     if(temperatura >= 20 && temperatura <= 25){
       estaAfinada = true
     }
-    else
-     estaAfinada = false  }
-
-    method afinarManualmente() {
+    else{
+      estaAfinada = false
+    }
+  }
+    
+  method afinarManualmente() {
       estaAfinada = true
     }
 
-  var property tieneSordina = true
-
   method costo() =
     if(self.tieneSordina()){
-       costoBase + 5
+      costoBase + 5
     }
     else
       costoBase
 
   method esValiosa() = false
 
+  method esCopado() = tieneSordina
 }
 
 object pianoBechstein {
-  var property estaAfinada =  true
-  var property costoBase = 2 * ancho
+
+  var property costoBase = 2 * habitacion.ancho()
+  var property ubicacion = habitacion
+
+
+  method estaAfinada() = (habitacion.largo() * habitacion.ancho()) > 20
+  
+  method esValioso() = self.estaAfinada()
+  
+  method costo() = costoBase + Instrumento.costo()
+  
+  method esCopado() = habitacion.largo() > 6 || habitacion.ancho() < 6
+
+
+}
+
+object habitacion{
+
   var property ancho = 5
   var property largo = 5
 
-  method habitacion() {
-    
-    if((largo * ancho) > 20){
-      estaAfinada = true
-    }
-    else {
-    estaAfinada = false
-    }
-  }
-  method esValioso() = estaAfinada
-  
-  method costo() = costoBase
-  
 }
 
 object violinStagg {
+
   var property estaAfinada = true
   var property cantidadDeTremolo = 0
   const costoBase = 20 
@@ -95,42 +90,136 @@ object violinStagg {
   method esValioso() = pintura == "laca Acrilica"
 }
 
+/* MUSICOS */
 object johann {
   var property instrumento = trompetaJupiter
-  var instrumentoCaro = true
-  
-  method esCaro() {
-    if(instrumento.costo() > 20){
-       instrumentoCaro = true
-    } else {
-      instrumentoCaro = false
-    }  
-  }
-  method esFeliz() = instrumentoCaro
+  const property familiaPreferida = Cuerdas
+
+  method esExperto() = instrumento.familia() == familiaPreferida
+
+  method tieneIntrumentoCaro() = instrumento.costo() > 20
+    
+  method esFeliz() = self.tieneIntrumentoCaro()
 
 }
 
 object wolfgang {
   
+  var property instrumento = trompetaJupiter
+  const property familiaPreferida = Cuerdas
+
+  method esExperto() = instrumento.familia() == familiaPreferida
   method esFeliz() = johann.esFeliz()
 
 }
 
 object antonio {
-  var property instrumento = pianoBechstein 
 
+  var property instrumento = pianoBechstein 
+  const property familiaPreferida = Cuerdas
+
+  method esExperto() = instrumento.familia() == familiaPreferida
   method esFeliz() = instrumento.esValiosa()
   
 }
 
 object giuseppe {
   var property instrumento = guitarraFenderStratocaster 
+  const property familiaPreferida = Cuerdas
 
+  method esExperto() = instrumento.familia() == familiaPreferida
   method esFeliz() = instrumento.estaAfinada()
 }
 
 object maddalena {
   var property instrumento = violinStagg
-  
-  method esFeliz() = (instrumento.costo() % 2) == 0
+  const property familiaPreferida = Cuerdas
+
+  method esExperto() = instrumento.familia() == familiaPreferida
+  method esFeliz() = instrumento.costo().even()
 }
+
+/*Entrega 2*/
+
+class AsociacionMusical{
+
+  const property musicos = []
+
+  method agregarMusico (musico){
+    musicos.add(musico)
+  }
+
+  method quienesSonFelices(){
+
+    return musicos.filter({musico => musico.esFeliz()})
+  }
+
+}
+
+object Cuerdas{
+  
+  const property listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg }
+  const nombre = "Cuerdas"
+  method agregarInstrumentos(instrumento) {
+    listaDeInstrumentos.add(instrumento)
+  }
+
+  method longitud() = listaDeInstrumentos.size()
+  
+}
+
+class Musico{
+  
+  const property familiaPreferida
+  var property instrumento
+
+  method esExperto() = instrumento.familia() == familiaPreferida
+
+  method esFeliz() = self.tocaInstrumentoCopado()  
+
+  method tocaInstrumentoCopado() {
+    if(instrumento == trompetaJupiter || instrumento == pianoBechstein){
+      return instrumento.esCopado() 
+    }
+    else{
+      return false
+    }
+  }
+}
+class Orquesta{
+  
+  var property cantidadMusicos 
+  const property listaDeMusicos = #{}
+
+  method noSuperaElLimite() = listaDeMusicos.size() <= cantidadMusicos 
+
+  method agregarMusico(musico) {
+    if(self.noSuperaElLimite()){
+      listaDeMusicos.add(musico)
+      }
+    else {
+      self.error("Supera el limite de la lista")
+    }
+    // ver de agregar una excepcion por si se agregua un objeto que ya estaban en el set
+
+  }
+}
+class Instrumento{
+
+const property familia
+const property numeros = [1,2,3,4,5,6,7,8,9,10]
+
+method costo() = familia.longitud() * self.cosaRara()
+
+method cosaRara() {
+
+  if(numeros.anyOne().isEven())
+    return 2
+  else
+    return 3
+  }
+
+method esSensitivo() = familia.nombre().size() == 7
+}
+
+//el costo que está en función de la longitud de la familia * 2 ó 3 en base a un número al azar del 1 al 10: si ese número es par multiplica por 2 o en caso contrario multiplica por 3.
