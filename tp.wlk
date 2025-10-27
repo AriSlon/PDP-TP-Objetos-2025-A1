@@ -221,9 +221,10 @@ class Orquesta{
   var property cantidadMusicos 
   const property listaDeMusicos = #{}
 
-  method noSuperaElLimite() = listaDeMusicos.size() <= cantidadMusicos 
+  method noSuperaElLimite() = listaDeMusicos.size() < cantidadMusicos 
 
   method agregarMusico(musico) {
+    if(listaDeMusicos.contains(musico)) self.error("Este Musico ya esta en la lista")
     if(self.noSuperaElLimite()){
       listaDeMusicos.add(musico)
       }
@@ -234,6 +235,7 @@ class Orquesta{
   }
   method estaBienConformada() = listaDeMusicos.all({musico => musico.esFeliz()})
 
+// esDiversa no devuelve false si en la lista hay personas con instrumentos que pertenecen a la misma familia de cuerdas
   method esDiversa() {
     const familiasUnicas = #{}
     listaDeMusicos.forEach({musico => familiasUnicas.add(musico.instrumento().familia())})

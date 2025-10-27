@@ -54,3 +54,44 @@ describe "Pruebas musicos genericos" {
     assert.notThat(musico1.esFeliz())
   }
 }
+
+describe "Pruebas Orquesta" {
+  test "No se puede agregar dos veces el mismo músico" {
+    const orquesta = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{maddalena})
+    assert.throwsExceptionWithMessage("Este Musico ya esta en la lista", { orquesta.agregarMusico(maddalena) })
+  }
+
+  test "No se puede agregar más músicos del permitido" {
+    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{johann, giuseppe})
+    assert.throwsExceptionWithMessage("Supera el limite de la lista", { orquesta.agregarMusico(maddalena) })
+  }
+
+  test "Se puede agregar mas musicos si hay 2 y el limite es de 4" {
+    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe})
+    orquesta.agregarMusico(maddalena)
+    assert.equals(#{johann, giuseppe, maddalena}, orquesta.listaDeMusicos())
+  }
+
+  test "La orquesta esta bien conformada" {
+    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe, maddalena, wolfgang})
+    assert.that(orquesta.estaBienConformada())
+  }
+
+  test "La orquesta no esta bien conformada" {
+    violinStagg.cantidadDeTremolo(9)
+    violinStagg.hacerTremolo()
+    giuseppe.instrumento(violinStagg)
+    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe, maddalena, wolfgang})
+    assert.notThat(orquesta.estaBienConformada())
+  }
+
+  test "La orquesta es diversa" {
+    const orquesta = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{giuseppe, antonio, wolfgang})
+    assert.that(orquesta.esDiversa())
+  }
+
+  test "La orquesta no es diversa" {
+    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{giuseppe, johann})
+    assert.notThat(orquesta.esDiversa())
+  }
+}
