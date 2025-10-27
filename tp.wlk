@@ -2,7 +2,7 @@ object guitarraFenderStratocaster {
 
   var property color = "negro"
   const property estaAfinada = true
-  var familia = Cuerdas
+  var property familia = cuerdas
 
   method costo() =
     if(self.color() == "negro"){
@@ -19,6 +19,7 @@ object trompetaJupiter {
 
   var property tieneSordina = true
   const costoBase = 30
+  var property familia = viento
 
   var property estaAfinada = false
 
@@ -51,15 +52,16 @@ object pianoBechstein {
 
   var property costoBase = 2 * habitacion.ancho()
   var property ubicacion = habitacion
+  var property familia = percusion
 
 
   method estaAfinada() = (habitacion.largo() * habitacion.ancho()) > 20
   
-  method esValioso() = self.estaAfinada()
+  method esValiosa() = self.estaAfinada()
   
   method costo() = costoBase + Instrumento.costo()
   
-  method esCopado() = habitacion.largo() > 6 || habitacion.ancho() < 6
+  method esCopado() = habitacion.largo() > 6 || habitacion.ancho() > 6
 
 
 }
@@ -77,6 +79,7 @@ object violinStagg {
   var property cantidadDeTremolo = 0
   const costoBase = 20 
   var property pintura = "laca Acrilica"
+  var property familia = cuerdas
 
   method hacerTremolo() {
     cantidadDeTremolo += 1
@@ -87,13 +90,13 @@ object violinStagg {
     if(cantidadDeTremolo < 5) cantidadDeTremolo
     else 5
   
-  method esValioso() = pintura == "laca Acrilica"
+  method esValiosa() = pintura == "laca Acrilica"
 }
 
 /* MUSICOS */
 object johann {
   var property instrumento = trompetaJupiter
-  const property familiaPreferida = Cuerdas
+  const property familiaPreferida = cuerdas
 
   method esExperto() = instrumento.familia() == familiaPreferida
 
@@ -106,7 +109,7 @@ object johann {
 object wolfgang {
   
   var property instrumento = trompetaJupiter
-  const property familiaPreferida = Cuerdas
+  const property familiaPreferida = cuerdas
 
   method esExperto() = instrumento.familia() == familiaPreferida
   method esFeliz() = johann.esFeliz()
@@ -116,7 +119,7 @@ object wolfgang {
 object antonio {
 
   var property instrumento = pianoBechstein 
-  const property familiaPreferida = Cuerdas
+  const property familiaPreferida = cuerdas
 
   method esExperto() = instrumento.familia() == familiaPreferida
   method esFeliz() = instrumento.esValiosa()
@@ -125,7 +128,7 @@ object antonio {
 
 object giuseppe {
   var property instrumento = guitarraFenderStratocaster 
-  const property familiaPreferida = Cuerdas
+  const property familiaPreferida = cuerdas
 
   method esExperto() = instrumento.familia() == familiaPreferida
   method esFeliz() = instrumento.estaAfinada()
@@ -133,13 +136,15 @@ object giuseppe {
 
 object maddalena {
   var property instrumento = violinStagg
-  const property familiaPreferida = Cuerdas
+  const property familiaPreferida = cuerdas
 
   method esExperto() = instrumento.familia() == familiaPreferida
   method esFeliz() = instrumento.costo().even()
 }
 
 /*Entrega 2*/
+
+//Asociacion Musical
 
 class AsociacionMusical{
 
@@ -156,10 +161,12 @@ class AsociacionMusical{
 
 }
 
-object Cuerdas{
+//Familias
+
+object cuerdas{
   
   const property listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg }
-  const nombre = "Cuerdas"
+  const property nombre = "Cuerdas"
   method agregarInstrumentos(instrumento) {
     listaDeInstrumentos.add(instrumento)
   }
@@ -167,6 +174,28 @@ object Cuerdas{
   method longitud() = listaDeInstrumentos.size()
   
 }
+
+object viento {
+  const property listaDeInstrumentos = #{trompetaJupiter}
+  const property nombre = "Viento"
+  method agregarInstrumentos(instrumento) {
+    listaDeInstrumentos.add(instrumento)
+  }
+
+  method longitud() = listaDeInstrumentos.size()
+}
+
+object percusion {
+  const property listaDeInstrumentos = #{pianoBechstein}
+  const property nombre = "Percusion"
+  method agregarInstrumentos(instrumento) {
+    listaDeInstrumentos.add(instrumento)
+  }
+
+  method longitud() = listaDeInstrumentos.size()
+}
+
+//Musico Generico y Orquesta
 
 class Musico{
   

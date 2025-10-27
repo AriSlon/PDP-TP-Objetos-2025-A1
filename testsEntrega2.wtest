@@ -1,1 +1,56 @@
 import tp.*
+
+describe "Pruebas asociacion musical" {
+  test "Si tenemos una asociación donde están Johann con un violín Stagg, Wolfgang, Giuseppe con su guitarra Fender original y Maddalena con su violín Stagg original, los músicos felices deben ser Giuseppe y Maddalena" {
+    johann.instrumento(violinStagg)
+    wolfgang.instrumento(guitarraFenderStratocaster)
+    const asociacion = new AsociacionMusical(musicos = [johann, wolfgang, giuseppe, maddalena])
+    assert.equals([giuseppe, maddalena], asociacion.quienesSonFelices())
+  }
+}
+
+describe "Pruebas musicos genericos" {
+  test "Un músico que es experto porque su preferencia coincide con la del instrumento que tiene" {
+    const musico1 = new Musico(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster)
+    assert.that(musico1.esExperto())
+  }
+
+  test "Un músico cuya preferencia de familia no coincida con la del instrumento no es experto" {
+    const musico1 = new Musico(familiaPreferida = viento, instrumento = guitarraFenderStratocaster)
+    assert.notThat(musico1.esExperto()) 
+  }
+
+  test "Un músico feliz porque la trompeta Júpiter tiene sordina y es copada" {
+    const musico1 = new Musico(familiaPreferida = viento, instrumento = trompetaJupiter)
+    assert.that(musico1.esFeliz())
+  }
+
+  test "Un músico que no es feliz porque la trompeta Júpiter no tiene sordina y no es copada" {
+    trompetaJupiter.tieneSordina(false)
+    const musico1 = new Musico(familiaPreferida = viento, instrumento = trompetaJupiter)
+    assert.notThat(musico1.esFeliz())
+  }
+
+  test "Un músico común no es feliz ni para el violín Stagg ni para la guitarra Fender" {
+    const musico1 = new Musico(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster)
+    const musico2 = new Musico(familiaPreferida = cuerdas, instrumento = violinStagg)
+    assert.notThat(musico1.esFeliz())
+    assert.notThat(musico2.esFeliz())
+  }
+
+  test "Un músico común que es feliz con un piano Bechstein (el largo o el ancho de la habitación deben ser > 6)" {
+    habitacion.ancho(8)
+    const musico1 = new Musico(familiaPreferida = percusion, instrumento = pianoBechstein)
+    assert.that(musico1.esFeliz())
+  }
+
+  test "y un músico común que no es feliz si la habitación no es lo suficientemente ancha ni larga" {
+    const musico1 = new Musico(familiaPreferida = percusion, instrumento = pianoBechstein)
+    assert.notThat(musico1.esFeliz())
+  }
+
+  test "un músico con preferencia por la “percusión” que no es feliz con un instrumento de “cuerdas”" {
+    const musico1 = new Musico(familiaPreferida = percusion, instrumento = guitarraFenderStratocaster)
+    assert.notThat(musico1.esFeliz())
+  }
+}

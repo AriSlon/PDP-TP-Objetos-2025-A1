@@ -78,13 +78,13 @@ describe "Pruebas de piano" {
   }
 
   test "El piano es valioso en la habitacion inicial 5X5" {
-    assert.that(pianoBechstein.esValioso())
+    assert.that(pianoBechstein.esValiosa())
   }
 
   test "El piano movido a una habitación chica (de 20 metros cuadrados) no es valioso" {
     habitacion.ancho(5)
     habitacion.largo(4)
-    assert.notThat(pianoBechstein.esValioso())
+    assert.notThat(pianoBechstein.esValiosa())
   }
 }
 
@@ -119,12 +119,12 @@ describe "Pruebas Violin" {
   }
 
   test "Pintado con “laca acrílica”, el violín es valioso" {
-    assert.that(violinStagg.esValioso())
+    assert.that(violinStagg.esValiosa())
   }
 
   test "Pintado con “látex satinado”, el violín no es valioso" {
     violinStagg.pintura("latex satinado")
-    assert.notThat(violinStagg.esValioso())
+    assert.notThat(violinStagg.esValiosa())
   }
 }
 
