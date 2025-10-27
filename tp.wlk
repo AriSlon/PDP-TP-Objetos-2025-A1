@@ -186,6 +186,7 @@ class Musico{
     }
   }
 }
+
 class Orquesta{
   
   var property cantidadMusicos 
@@ -201,9 +202,16 @@ class Orquesta{
       self.error("Supera el limite de la lista")
     }
     // ver de agregar una excepcion por si se agregua un objeto que ya estaban en el set
+  }
+  method estaBienConformada() = listaDeMusicos.all({musico => musico.esFeliz()})
 
+  method esDiversa() {
+    const familiasUnicas = #{}
+    listaDeMusicos.forEach({musico => familiasUnicas.add(musico.instrumento().familia())})
+    return familiasUnicas.size() == listaDeMusicos.size()
   }
 }
+
 class Instrumento{
 
 const property familia
@@ -220,6 +228,17 @@ method cosaRara() {
   }
 
 method esSensitivo() = familia.nombre().size() == 7
+}
+
+class Tecnico {
+  var nombre
+  method sabeAfinarFamilia() 
+
+  method pasoUnaSemana()
+
+  method afinar(instrumento)
+
+  method registrarVerificacion(tecnico, fecha)
 }
 
 //el costo que está en función de la longitud de la familia * 2 ó 3 en base a un número al azar del 1 al 10: si ese número es par multiplica por 2 o en caso contrario multiplica por 3.
