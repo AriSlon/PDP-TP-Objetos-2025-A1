@@ -91,7 +91,54 @@ describe "Pruebas Orquesta" {
   }
 
   test "La orquesta no es diversa" {
-    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{giuseppe, johann})
+    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{wolfgang, johann})
     assert.notThat(orquesta.esDiversa())
   }
+}
+
+describe "Pruebas instrumentos genericos" {
+  test "El instrumento genérico no es copado" {
+    const instrumGenerico = new Instrumento(familia = viento)
+    assert.notThat(instrumGenerico.esCopado())
+  }
+
+  test "El costo de un instrumento de “cuerdas” cuando el número al azar es par, debe dar 14"{
+    const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
+    assert.equals(14,instrumentoDeCuerdas.costo(2))
+  }
+
+  test "El costo de un instrumento de “cuerdas” cuando el número al azar es impar, debe dar 21" {
+    const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
+    assert.equals(21, instrumentoDeCuerdas.costo(3))
+  }
+
+
+  test "Un instrumento de “percusión” no es sensitivo" {
+    const instrumentoDePercusion = new Instrumento(familia = percusion)
+    assert.notThat(instrumentoDePercusion.esSensitivo())
+
+  }
+
+  test "Un instrumento de “cuerdas” es sensitivo" {
+    const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
+    assert.that(instrumentoDeCuerdas.esSensitivo())
+  }
+
+  test "La guitarra Fender negra es sensitiva" {
+    const guitarraFenderNegra = new GuitarraFenderStratocaster(color = "negro", familia = cuerdas)
+    assert.that(guitarraFenderNegra.esSensitivo())
+  }
+
+  test "La guitarra Fender blanca no es sensitiva" {
+    const guitarraFenderBlanca = new GuitarraFenderStratocaster(color = "blanco", familia = cuerdas)
+    assert.notThat(guitarraFenderBlanca.esSensitivo())
+  }
+}
+
+describe "Proceso de Revisión" {
+  test "No se puede hacer el proceso de revisión de un instrumento si el técnico no es especialista en esa familia" {
+    const tecnico = new Tecnico(nombre="Lucas", familiaQueSabeAfinar = cuerdas)
+    assert.notThat(pianoBechstein.revisar(tecnico,1))
+  }
+
 }

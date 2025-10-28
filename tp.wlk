@@ -1,27 +1,109 @@
-object guitarraFenderStratocaster {
+const pianoBechstein = new PianoBechstein(familia = percusion)
+const trompetaJupiter = new TrompetaJupiter(familia = viento)
+const guitarraFenderStratocaster = new GuitarraFenderStratocaster(familia = cuerdas)
+const violinStagg = new ViolinStagg(familia = cuerdas)
 
-  var property color = "negro"
-  const property estaAfinada = true
-  var property familia = cuerdas
+const johann = new Johann(familiaPreferida = cuerdas, instrumento = trompetaJupiter)
+const wolfgang = new Wolfgang(familiaPreferida = cuerdas, instrumento = trompetaJupiter)
+const antonio = new Antonio(familiaPreferida = cuerdas, instrumento = pianoBechstein)
+const giuseppe = new Giuseppe(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster)
+const maddalena = new Maddalena(familiaPreferida = cuerdas, instrumento = violinStagg)
 
-  method costo() =
-    if(self.color() == "negro"){
-      15
-    }
-    else
-      10
+
+class Instrumento{
+
+  const property familia
+  const property verificaciones = []
+//ver si la lista de numeros hay que pasarla como parametro al metodo costo
   
-  method esValiosa() = true
+  method costo() = familia.longitud() * self.condicionAleatoriaDeCosto()
+  method costo(num) = familia.longitud() * self.condicionAleatoriaDeCosto(num)
+  
+  method condicionAleatoriaDeCosto(){
+    if([1,2,3,4,5,6,7,8,9,10].anyOne().isEven())
+      return 2
+    else
+      return 3
+  }
+
+  method condicionAleatoriaDeCosto(num) {
+    
+    if (num.isEven()) return 2
+    else return 3
+  }
+
+    method esSensitivo() = familia.nombre().size() == 7
+
+    method esCopado() = false
+
+    method revisar(tecnico, fecha){
+
+      if(tecnico.sabeAfinarFamilia(familia) && self.pasoUnaSemanaDesdeLaUltimaVerificacion(fecha)){
+        self.afinar()
+        self.registrarVerificacion(tecnico, fecha)
+      }
+      else
+        self.error("El instrumento no paso la revision")
+
+    }
+
+    method pasoUnaSemanaDesdeLaUltimaVerificacion(fecha){
+      if(verificaciones.isEmpty())
+        return true
+      else
+        return fecha - verificaciones.last().fecha() > 7
+    }
+
+    method afinar() {}
+
+    method registrarVerificacion(tecnico, fecha) { 
+      verificaciones.add(new Verificacion (tecnico = tecnico, fecha = fecha))
+    }
+
+    method obtenerRevisionesDesde(fecha) = verificaciones.filter({verificacion => fecha - verificacion.fecha() < 60})
 
 }
 
-object trompetaJupiter {
+class Verificacion{
+
+  const property tecnico
+  const property fecha
+
+}
+
+class Tecnico {
+  const nombre
+  const familiaQueSabeAfinar
+  
+  method sabeAfinarFamilia(familia) = familia == familiaQueSabeAfinar
+
+}
+
+class GuitarraFenderStratocaster inherits Instrumento{
+
+  var property color = "negro"
+  const property estaAfinada = true
+
+  override method costo() =
+    if(self.color() == "negro"){
+      15
+    }
+    else{
+      10
+    }
+  
+  method esValiosa() = true
+
+  override method esSensitivo() = super() && self.costo() > 12
+  
+}
+
+class TrompetaJupiter inherits Instrumento{
 
   var property tieneSordina = true
   const costoBase = 30
-  var property familia = viento
-
   var property estaAfinada = false
+
 
   method afinar(temperatura){
     if(temperatura >= 20 && temperatura <= 25){
@@ -36,7 +118,7 @@ object trompetaJupiter {
       estaAfinada = true
     }
 
-  method costo() =
+  override method costo() =
     if(self.tieneSordina()){
       costoBase + 5
     }
@@ -45,24 +127,28 @@ object trompetaJupiter {
 
   method esValiosa() = false
 
-  method esCopado() = tieneSordina
+  override method esCopado() = tieneSordina
 }
 
-object pianoBechstein {
+class PianoBechstein inherits Instrumento{
 
   var property costoBase = 2 * habitacion.ancho()
   var property ubicacion = habitacion
-  var property familia = percusion
-
 
   method estaAfinada() = (habitacion.largo() * habitacion.ancho()) > 20
   
   method esValiosa() = self.estaAfinada()
   
-  method costo() = costoBase + Instrumento.costo()
+  override method costo() = costoBase + Instrumento.costo()
   
-  method esCopado() = habitacion.largo() > 6 || habitacion.ancho() > 6
+  override method esCopado() = habitacion.largo() > 6 || habitacion.ancho() > 6
 
+  override method afinar(){
+
+    ubicacion.ancho(8)
+    ubicacion.largo(4)
+
+  }
 
 }
 
@@ -73,73 +159,70 @@ object habitacion{
 
 }
 
-object violinStagg {
+class ViolinStagg inherits Instrumento{
 
   var property estaAfinada = true
   var property cantidadDeTremolo = 0
   const costoBase = 20 
   var property pintura = "laca Acrilica"
-  var property familia = cuerdas
 
   method hacerTremolo() {
     cantidadDeTremolo += 1
     if(cantidadDeTremolo >= 10) estaAfinada = false
   }
   
-  method costo() = costoBase -
+  override method costo() = costoBase -
     if(cantidadDeTremolo < 5) cantidadDeTremolo
     else 5
   
   method esValiosa() = pintura == "laca Acrilica"
+
+  override method afinar(){
+    cantidadDeTremolo = 0
+  }
 }
 
-/* MUSICOS */
-object johann {
-  var property instrumento = trompetaJupiter
-  const property familiaPreferida = cuerdas
+class Musico{
+  
+  const property familiaPreferida
+  var property instrumento
 
   method esExperto() = instrumento.familia() == familiaPreferida
+
+  method esFeliz() = self.tocaInstrumentoCopado()  
+
+  method tocaInstrumentoCopado() = instrumento.esCopado() 
+
+  
+}
+
+class Johann inherits Musico {
 
   method tieneIntrumentoCaro() = instrumento.costo() > 20
     
-  method esFeliz() = self.tieneIntrumentoCaro()
 
 }
 
-object wolfgang {
+class Wolfgang inherits Musico {
   
-  var property instrumento = trompetaJupiter
-  const property familiaPreferida = cuerdas
-
-  method esExperto() = instrumento.familia() == familiaPreferida
-  method esFeliz() = johann.esFeliz()
+  override method esFeliz() = johann.esFeliz()
 
 }
 
-object antonio {
+class Antonio inherits Musico {
 
-  var property instrumento = pianoBechstein 
-  const property familiaPreferida = cuerdas
-
-  method esExperto() = instrumento.familia() == familiaPreferida
-  method esFeliz() = instrumento.esValiosa()
+  override method esFeliz() = instrumento.esValiosa()
   
 }
 
-object giuseppe {
-  var property instrumento = guitarraFenderStratocaster 
-  const property familiaPreferida = cuerdas
+class Giuseppe inherits Musico {
 
-  method esExperto() = instrumento.familia() == familiaPreferida
-  method esFeliz() = instrumento.estaAfinada()
+  override method esFeliz() = instrumento.estaAfinada()
 }
 
-object maddalena {
-  var property instrumento = violinStagg
-  const property familiaPreferida = cuerdas
+class Maddalena inherits Musico {
 
-  method esExperto() = instrumento.familia() == familiaPreferida
-  method esFeliz() = instrumento.costo().even()
+  override method esFeliz() = instrumento.costo().even()
 }
 
 /*Entrega 2*/
@@ -167,7 +250,7 @@ object cuerdas{
   
   const property listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg }
   const property nombre = "Cuerdas"
-  method agregarInstrumentos(instrumento) {
+  method agregarInstrumento(instrumento) {
     listaDeInstrumentos.add(instrumento)
   }
 
@@ -178,7 +261,7 @@ object cuerdas{
 object viento {
   const property listaDeInstrumentos = #{trompetaJupiter}
   const property nombre = "Viento"
-  method agregarInstrumentos(instrumento) {
+  method agregarInstrumento(instrumento) {
     listaDeInstrumentos.add(instrumento)
   }
 
@@ -188,7 +271,7 @@ object viento {
 object percusion {
   const property listaDeInstrumentos = #{pianoBechstein}
   const property nombre = "Percusion"
-  method agregarInstrumentos(instrumento) {
+  method agregarInstrumento(instrumento) {
     listaDeInstrumentos.add(instrumento)
   }
 
@@ -197,79 +280,37 @@ object percusion {
 
 //Musico Generico y Orquesta
 
-class Musico{
-  
-  const property familiaPreferida
-  var property instrumento
 
-  method esExperto() = instrumento.familia() == familiaPreferida
 
-  method esFeliz() = self.tocaInstrumentoCopado()  
-
-  method tocaInstrumentoCopado() {
-    if(instrumento == trompetaJupiter || instrumento == pianoBechstein){
-      return instrumento.esCopado() 
-    }
-    else{
-      return false
-    }
-  }
-}
-
+//ver si tiene que ser una clase o un objeto
 class Orquesta{
   
   var property cantidadMusicos 
-  const property listaDeMusicos = #{}
+  const property listaDeMusicos = []
 
   method noSuperaElLimite() = listaDeMusicos.size() < cantidadMusicos 
 
   method agregarMusico(musico) {
-    if(listaDeMusicos.contains(musico)) self.error("Este Musico ya esta en la lista")
+    if(listaDeMusicos.contains(musico)) 
+      self.error("Este Musico ya esta en la lista")
     if(self.noSuperaElLimite()){
       listaDeMusicos.add(musico)
       }
     else {
       self.error("Supera el limite de la lista")
     }
-    // ver de agregar una excepcion por si se agregua un objeto que ya estaban en el set
   }
   method estaBienConformada() = listaDeMusicos.all({musico => musico.esFeliz()})
 
 // esDiversa no devuelve false si en la lista hay personas con instrumentos que pertenecen a la misma familia de cuerdas
   method esDiversa() {
-    const familiasUnicas = #{}
-    listaDeMusicos.forEach({musico => familiasUnicas.add(musico.instrumento().familia())})
-    return familiasUnicas.size() == listaDeMusicos.size()
+
+    return listaDeMusicos.map({musico => musico.instrumento().familia()}).size() == listaDeMusicos.map({musico => musico.instrumento().familia()}).asSet().size()
+
   }
 }
 
-class Instrumento{
 
-const property familia
-const property numeros = [1,2,3,4,5,6,7,8,9,10]
 
-method costo() = familia.longitud() * self.cosaRara()
 
-method cosaRara() {
 
-  if(numeros.anyOne().isEven())
-    return 2
-  else
-    return 3
-  }
-
-method esSensitivo() = familia.nombre().size() == 7
-}
-
-class Tecnico {
-  var nombre
-  method sabeAfinarFamilia() 
-
-  method pasoUnaSemana()
-
-  method afinar(instrumento)
-
-  method registrarVerificacion(tecnico, fecha)
-}
-
-//el costo que está en función de la longitud de la familia * 2 ó 3 en base a un número al azar del 1 al 10: si ese número es par multiplica por 2 o en caso contrario multiplica por 3.
