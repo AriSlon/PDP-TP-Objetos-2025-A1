@@ -73,9 +73,9 @@ describe "Pruebas de piano" {
     assert.notThat(pianoBechstein.estaAfinada())
   }
 
-  /*test "El costo del piano en la habitación de 5x5 es de 10" {
-    assert.equals(10, pianoBechstein.costo())
-  }*/
+  test "El costo del piano en la habitación de 5x5 es de 10" {
+    assert.equals(10, pianoBechstein.costoBase())
+  }
 
   test "El piano es valioso en la habitacion inicial 5X5" {
     assert.that(pianoBechstein.esValiosa())

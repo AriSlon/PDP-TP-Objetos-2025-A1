@@ -102,7 +102,7 @@ describe "Pruebas instrumentos genericos" {
     assert.notThat(instrumGenerico.esCopado())
   }
 
-  /*test "El costo de un instrumento de “cuerdas” cuando el número al azar es par, debe dar 14"{
+  test "El costo de un instrumento de “cuerdas” cuando el número al azar es par, debe dar 14"{
     const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
     assert.equals(14,instrumentoDeCuerdas.costo(2))
   }
@@ -110,7 +110,7 @@ describe "Pruebas instrumentos genericos" {
   test "El costo de un instrumento de “cuerdas” cuando el número al azar es impar, debe dar 21" {
     const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
     assert.equals(21, instrumentoDeCuerdas.costo(3))
-  }*/
+  }
 
 
   test "Un instrumento de “percusión” no es sensitivo" {

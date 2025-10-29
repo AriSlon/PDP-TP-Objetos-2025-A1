@@ -17,7 +17,7 @@ class Instrumento{
   const property verificaciones = []
   
   method costo() = familia.longitud() * self.condicionAleatoriaDeCosto()
-  //method costo(num) = familia.longitud() * self.condicionAleatoriaDeCosto(num)
+  method costo(num) = familia.longitud() * self.condicionAleatoriaDeCosto(num)
   
   method condicionAleatoriaDeCosto(){
     if([1,2,3,4,5,6,7,8,9,10].anyOne().even())
@@ -26,11 +26,10 @@ class Instrumento{
       return 3
   }
 
-  /*method condicionAleatoriaDeCosto(num) {
-    
-    if (num.isEven()) return 2
+  method condicionAleatoriaDeCosto(num) {
+    if (num.even()) return 2
     else return 3
-  }*/
+  }
 
     method esSensitivo() = familia.nombre().size() == 7
 
