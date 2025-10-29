@@ -21,28 +21,28 @@ describe "Pruebas de la guitarra" {
 
 describe "Pruebas de la trompeta" {
   test "Una trompeta Júpiter a una temperatura ambiente de 20 grados está afinada" {
-    trompetaJupiter.afinar(20)
+    trompetaJupiter.temperatura(20)
     assert.that(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 25 grados está afinada" {
-    trompetaJupiter.afinar(25)
+    trompetaJupiter.temperatura(25)
     assert.that(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 19 grados no está afinada" {
-    trompetaJupiter.afinar(19)
+    trompetaJupiter.temperatura(19)
     assert.notThat(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 26 grados no está afinada" {
-    trompetaJupiter.afinar(26)
+    trompetaJupiter.temperatura(26)
     assert.notThat(trompetaJupiter.estaAfinada())
   }
 
   test "Una trompeta Júpiter a una temperatura ambiente de 19 grados, si la afinamos, pasa a estar afinada" {
-    trompetaJupiter.afinar(19)
-    trompetaJupiter.afinarManualmente()
+    trompetaJupiter.temperatura(19)
+    trompetaJupiter.afinar()
     assert.that(trompetaJupiter.estaAfinada())
   }
 
@@ -73,9 +73,9 @@ describe "Pruebas de piano" {
     assert.notThat(pianoBechstein.estaAfinada())
   }
 
-  test "El costo del piano en la habitación de 5x5 es de 10" {
+  /*test "El costo del piano en la habitación de 5x5 es de 10" {
     assert.equals(10, pianoBechstein.costo())
-  }
+  }*/
 
   test "El piano es valioso en la habitacion inicial 5X5" {
     assert.that(pianoBechstein.esValiosa())

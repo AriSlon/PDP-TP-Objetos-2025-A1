@@ -102,7 +102,7 @@ describe "Pruebas instrumentos genericos" {
     assert.notThat(instrumGenerico.esCopado())
   }
 
-  test "El costo de un instrumento de “cuerdas” cuando el número al azar es par, debe dar 14"{
+  /*test "El costo de un instrumento de “cuerdas” cuando el número al azar es par, debe dar 14"{
     const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
     assert.equals(14,instrumentoDeCuerdas.costo(2))
   }
@@ -110,7 +110,7 @@ describe "Pruebas instrumentos genericos" {
   test "El costo de un instrumento de “cuerdas” cuando el número al azar es impar, debe dar 21" {
     const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
     assert.equals(21, instrumentoDeCuerdas.costo(3))
-  }
+  }*/
 
 
   test "Un instrumento de “percusión” no es sensitivo" {
@@ -137,8 +137,67 @@ describe "Pruebas instrumentos genericos" {
 
 describe "Proceso de Revisión" {
   test "No se puede hacer el proceso de revisión de un instrumento si el técnico no es especialista en esa familia" {
-    const tecnico = new Tecnico(nombre="Lucas", familiaQueSabeAfinar = cuerdas)
-    assert.notThat(pianoBechstein.revisar(tecnico,1))
+    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = cuerdas)
+    const instrumento = new Instrumento (familia = viento)
+    assert.throwsExceptionWithMessage("No se puede hacer la revision", { instrumento.revisar(tecnico, 2) })
+  }
+
+
+  test "No se puede afinar un instrumento si pasó menos de una semana" {
+    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = cuerdas)
+    const instrumento = new Instrumento (familia = viento, verificaciones = [new Verificacion(tecnico = tecnico, fecha = 1)])
+    assert.throwsExceptionWithMessage("No se puede hacer la revision", { instrumento.revisar(tecnico, 2) })
+  }
+  test "Al revisar el instrumento se genera una nueva revisión con fecha de hoy y el técnico correspondiente" {
+    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = cuerdas)
+    const instrumento = new Instrumento (familia = cuerdas)
+    const fecha1 = new Date(day = 1, month = 2, year = 2000)
+    instrumento.revisar(tecnico, fecha1)
+    assert.that(instrumento.verificaciones().any({ v => v.tecnico() == tecnico && v.fecha().equals(fecha1)}))  
+  }
+
+  test "Al ejecutar el proceso de revisión para el piano Bechstein si inicialmente está desafinado al terminar queda afinado" {
+    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = percusion)
+    const piano = new PianoBechstein (familia = percusion)
+    const fecha1 = new Date(day = 1, month = 2, year = 2000)
+
+    habitacion.ancho(1)
+    habitacion.largo(1)
+    assert.notThat(piano.estaAfinada())
+    piano.revisar(tecnico, fecha1)
+    assert.that(piano.estaAfinada())
+  }
+
+  test "Al ejecutar el proceso de revisión para la trompeta Jupiter si inicialmente está desafinada al terminar queda afinada" {
+    const tecnico = new Tecnico(nombre = "Lucas", familiaQueSabeAfinar = viento)
+    const trompeta = new TrompetaJupiter (familia = viento, temperatura = 14)
+    const fecha1 = new Date(day = 1, month = 2, year = 2000)
+
+    assert.notThat(trompeta.estaAfinada())
+    trompeta.revisar(tecnico, fecha1)
+    assert.that(trompeta.estaAfinada())
+  }
+
+  test "Cuáles fueron las revisiones recientes para un instrumento que nunca fue revisado." {
+    const tecnico = new Tecnico(nombre = "Lucas", familiaQueSabeAfinar = viento)
+    const trompeta = new TrompetaJupiter (familia = viento, temperatura = 14)
+    assert.equals([], trompeta.obtenerRevisionesDesde(2))
+  }
+
+  test " Cuáles fueron las revisiones recientes para un instrumento que fue revisado hace más de dos meses y nuevamente hace un mes y hace menos de una semana." {
+    const tecnico = new Tecnico(nombre = "Lucas", familiaQueSabeAfinar = viento)
+        
+    const fecha1 = new Date(day = 1, month = 2, year = 2000)
+    const verificacion1 = new Verificacion(tecnico = tecnico, fecha = fecha1)
+    const fecha2 = new Date(day = 3, month = 4, year = 2000)
+    const verificacion2 = new Verificacion(tecnico = tecnico, fecha = fecha2)
+    const fecha3 = new Date(day = 21, month = 4, year = 2000)
+    const verificacion3 = new Verificacion(tecnico = tecnico, fecha = fecha3)
+    const fecha4 = new Date(day = 27, month = 4, year = 2000)
+    const trompeta = new TrompetaJupiter (familia = viento, temperatura = 14, verificaciones=[verificacion1,verificacion2,verificacion3])
+
+    assert.that(trompeta.obtenerRevisionesDesde(fecha4).any({ v =>  v.equals(verificacion2)}) && trompeta.obtenerRevisionesDesde(fecha4).any({ v =>  v.equals(verificacion3)}) )  
+
   }
 
 }

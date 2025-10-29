@@ -1,7 +1,8 @@
 const pianoBechstein = new PianoBechstein(familia = percusion)
-const trompetaJupiter = new TrompetaJupiter(familia = viento)
+const trompetaJupiter = new TrompetaJupiter(familia = viento, temperatura = 20)
 const guitarraFenderStratocaster = new GuitarraFenderStratocaster(familia = cuerdas)
 const violinStagg = new ViolinStagg(familia = cuerdas)
+const instrumentoGenerico = new Instrumento(familia = cuerdas)
 
 const johann = new Johann(familiaPreferida = cuerdas, instrumento = trompetaJupiter)
 const wolfgang = new Wolfgang(familiaPreferida = cuerdas, instrumento = trompetaJupiter)
@@ -14,23 +15,22 @@ class Instrumento{
 
   const property familia
   const property verificaciones = []
-//ver si la lista de numeros hay que pasarla como parametro al metodo costo
   
   method costo() = familia.longitud() * self.condicionAleatoriaDeCosto()
-  method costo(num) = familia.longitud() * self.condicionAleatoriaDeCosto(num)
+  //method costo(num) = familia.longitud() * self.condicionAleatoriaDeCosto(num)
   
   method condicionAleatoriaDeCosto(){
-    if([1,2,3,4,5,6,7,8,9,10].anyOne().isEven())
+    if([1,2,3,4,5,6,7,8,9,10].anyOne().even())
       return 2
     else
       return 3
   }
 
-  method condicionAleatoriaDeCosto(num) {
+  /*method condicionAleatoriaDeCosto(num) {
     
     if (num.isEven()) return 2
     else return 3
-  }
+  }*/
 
     method esSensitivo() = familia.nombre().size() == 7
 
@@ -43,7 +43,7 @@ class Instrumento{
         self.registrarVerificacion(tecnico, fecha)
       }
       else
-        self.error("El instrumento no paso la revision")
+        self.error("No se puede hacer la revision")
 
     }
 
@@ -103,19 +103,12 @@ class TrompetaJupiter inherits Instrumento{
   var property tieneSordina = true
   const costoBase = 30
   var property estaAfinada = false
+  var property temperatura
 
-
-  method afinar(temperatura){
-    if(temperatura >= 20 && temperatura <= 25){
-      estaAfinada = true
-    }
-    else{
-      estaAfinada = false
-    }
-  }
-    
-  method afinarManualmente() {
-      estaAfinada = true
+  method estaAfinada() = temperatura >= 20 && temperatura <= 25
+  
+  override method afinar() {
+      temperatura = [20,21,22,23,24,25].anyOne()
     }
 
   override method costo() =
@@ -139,7 +132,7 @@ class PianoBechstein inherits Instrumento{
   
   method esValiosa() = self.estaAfinada()
   
-  override method costo() = costoBase + Instrumento.costo()
+  override method costo() = costoBase + super()
   
   override method esCopado() = habitacion.largo() > 6 || habitacion.ancho() > 6
 
@@ -225,10 +218,6 @@ class Maddalena inherits Musico {
   override method esFeliz() = instrumento.costo().even()
 }
 
-/*Entrega 2*/
-
-//Asociacion Musical
-
 class AsociacionMusical{
 
   const property musicos = []
@@ -244,8 +233,6 @@ class AsociacionMusical{
 
 }
 
-//Familias
-
 object cuerdas{
   
   const property listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg }
@@ -254,7 +241,9 @@ object cuerdas{
     listaDeInstrumentos.add(instrumento)
   }
 
-  method longitud() = listaDeInstrumentos.size()
+  //method longitud() = listaDeInstrumentos.size()
+
+  method longitud() = nombre.size()
   
 }
 
@@ -265,7 +254,9 @@ object viento {
     listaDeInstrumentos.add(instrumento)
   }
 
-  method longitud() = listaDeInstrumentos.size()
+  //method longitud() = listaDeInstrumentos.size()
+
+  method longitud() = nombre.size()
 }
 
 object percusion {
@@ -275,14 +266,10 @@ object percusion {
     listaDeInstrumentos.add(instrumento)
   }
 
-  method longitud() = listaDeInstrumentos.size()
+  //method longitud() = listaDeInstrumentos.size()
+
+  method longitud() = nombre.size()
 }
-
-//Musico Generico y Orquesta
-
-
-
-//ver si tiene que ser una clase o un objeto
 class Orquesta{
   
   var property cantidadMusicos 
@@ -302,15 +289,9 @@ class Orquesta{
   }
   method estaBienConformada() = listaDeMusicos.all({musico => musico.esFeliz()})
 
-// esDiversa no devuelve false si en la lista hay personas con instrumentos que pertenecen a la misma familia de cuerdas
   method esDiversa() {
 
     return listaDeMusicos.map({musico => musico.instrumento().familia()}).size() == listaDeMusicos.map({musico => musico.instrumento().familia()}).asSet().size()
 
   }
 }
-
-
-
-
-
