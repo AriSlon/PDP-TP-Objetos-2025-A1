@@ -1,0 +1,122 @@
+import tp.*
+
+const musico1 = new Musico(familiaPreferida = cuerdas, instrumento = violinStagg, preferencias = #{serUnico})
+const musico2 = new Musico(familiaPreferida = cuerdas, instrumento = violinStagg, preferencias = #{bienConformada})
+const musico3 = new Musico(familiaPreferida = viento , instrumento = trompetaJupiter, preferencias = #{listaDeBFF1})
+const musico4 = new Musico(familiaPreferida = viento , instrumento = trompetaJupiter, preferencias = #{bienConformada, listaDeBFF2})
+const musico5 = new Musico(familiaPreferida = percusion , instrumento = pianoBechstein, preferencias = #{daLoMismo})
+const musico6 = new Musico(familiaPreferida = percusion , instrumento = pianoBechstein, preferencias = #{bienConformada})
+const musico7 = new Musico(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster, preferencias = #{serUnico})
+const musico8 = new Musico(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster, preferencias = #{bienConformada, listaDeBFF3})
+
+
+const orquesta1 = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
+const orquesta2 = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{giuseppe, antonio}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
+const orquestaBienConformada = new Orquesta(cantidadMusicos = 5, listaDeMusicos = #{johann, giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
+
+const listaDeBFF1 = new SoloBFF(listaBFF = [giuseppe, maddalena, wolfgang])
+const listaDeBFF2 = new SoloBFF(listaBFF = [johann, giuseppe, maddalena, wolfgang])
+const listaDeBFF3 = new SoloBFF(listaBFF = [johann, wolfgang])
+
+describe "Nuevas pruebas musicos a orquesta" {
+  
+  test "El músico no se suma a la orquesta porque no es el único en tocar su instrumento" {
+    assert.throwsExceptionWithMessage("No se quiere sumar", {orquesta1.agregarMusico(musico1)})
+  }
+
+  test "El músico se suma a la orquesta porque es el único en tocar su instrumento" {
+    orquesta2.agregarMusico(musico1)
+    assert.equals(#{giuseppe, antonio, musico1}, orquesta2.listaDeMusicos())
+  }
+
+  test "El músico se suma a la orquesta porque todos los integrantes de la misma son felices" {
+    orquestaBienConformada.agregarMusico(musico2)
+    assert.equals(#{johann, giuseppe, maddalena, wolfgang, musico2}, orquestaBienConformada.listaDeMusicos())
+  }
+
+    test "El músico no se suma a la orquesta porque alguno de los integrantes de la misma no es feliz" {
+    orquestaBienConformada.agregarMusico(musico2)
+    assert.equals(#{johann, giuseppe, maddalena, wolfgang, musico2}, orquestaBienConformada.listaDeMusicos())
+  }
+
+  test "El músico se suma a la orquesta porque todos los integrantes de la misma son sus bff" {
+    orquesta1.agregarMusico(musico3)
+    assert.equals(#{giuseppe, maddalena, wolfgang, musico3}, orquesta1.listaDeMusicos())
+  }
+
+  test "El músico no se suma a la orquesta porque hay al menos un integrante de la misma que no es su bff" {
+    assert.throwsExceptionWithMessage("No se quiere sumar", {orquesta2.agregarMusico(musico4)})
+  }
+
+  test "El músico se suma a la orquesta porque es el único en tocar su instrumento, todos los integrantes son sus bff y además todos son felices" {
+    orquestaBienConformada.agregarMusico(musico4)
+    assert.equals(#{johann, giuseppe, maddalena, wolfgang, musico4}, orquestaBienConformada.listaDeMusicos())
+  }
+
+  test "El músico no se suma a la orquesta porque no es el único en tocar su instrumento, o al menos uno de los integrantes no cumple con la condición de ser su bff o ser feliz" {
+    assert.throwsExceptionWithMessage("No se quiere sumar", {orquesta1.agregarMusico(musico8)})
+  }
+
+  test "El músico se suma a la orquesta porque le da lo mismo quiénes sean los integrantes de la misma y qué instrumentos toquen" {
+    orquesta1.agregarMusico(musico5)
+    assert.equals(#{giuseppe, maddalena, wolfgang, musico5}, orquesta1.listaDeMusicos())
+  }
+
+}
+
+describe "Pruebas orquestas tipicas, estables y cameratas" {
+  
+  test "La orquesta típica cobra 40 chelines si la presentación es el fin de semana" {
+    
+  }
+
+  test "Si la capacidad es de 12.141 personas, la orquesta estable cobra 15 chelines" {
+    
+  }
+
+  test "Si la capacidad es de 4910 personas, la orquesta estable cobra 5 chelines" {
+    
+  }
+
+  test "La camerata cobra un valor fijo de 7 chelines" {
+    
+  }
+
+}
+
+describe "Nuevas pruebas en el proceso de revision" {
+  
+  test "El técnico quiere revisar el instrumento, porque tiene preferencia por aquellos que pertenezcan a la familia de viento" {
+    
+  }
+  
+  test "El técnico no quiere revisar el instrumento porque la familia del mismo no coincide con su preferencia" {
+    
+  }
+
+  test "El técnico quiere reparar el instrumento porque tiene preferencia por aquellos que sean valiosos" {
+    
+  }
+
+  test "El técnico no quiere reparar el instrumento porque el mismo no es valioso" {
+    
+  }
+
+  test "El técnico quiere reparar el instrumento porque tiene preferencia por aquellos cuyo costo sea impar" {
+    
+  }
+
+  test "El técnico no quiere reparar el instrumento porque su costo es par, y por ende no es de su preferencia" {
+    
+  }
+
+test "El técnico quiere reparar el instrumento, porque el mismo cumple con al menos 1 de las siguientes condiciones: que sea de viento, que sea valioso, o que su costo sea impar" {
+    
+  }
+
+test "El técnico no quiere reparar el instrumento porque no es de viento, no es valioso y su costo es par" {
+    
+}
+}
+
+

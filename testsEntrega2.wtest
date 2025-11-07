@@ -1,5 +1,15 @@
 import tp.*
 
+class InstrumentoDePrueba {
+
+  const property familia = cuerdas
+  var property condicionAleatoriaDeCosto
+
+  method costo() = familia.longitud() * self.condicionAleatoriaDeCosto()
+  
+}
+
+
 describe "Pruebas asociacion musical" {
   test "Si tenemos una asociación donde están Johann con un violín Stagg, Wolfgang, Giuseppe con su guitarra Fender original y Maddalena con su violín Stagg original, los músicos felices deben ser Giuseppe y Maddalena" {
     johann.instrumento(violinStagg)
@@ -57,23 +67,23 @@ describe "Pruebas musicos genericos" {
 
 describe "Pruebas Orquesta" {
   test "No se puede agregar dos veces el mismo músico" {
-    const orquesta = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{maddalena})
+    const orquesta = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{maddalena}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
     assert.throwsExceptionWithMessage("Este Musico ya esta en la lista", { orquesta.agregarMusico(maddalena) })
   }
 
   test "No se puede agregar más músicos del permitido" {
-    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{johann, giuseppe})
+    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{johann, giuseppe}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
     assert.throwsExceptionWithMessage("Supera el limite de la lista", { orquesta.agregarMusico(maddalena) })
   }
 
   test "Se puede agregar mas musicos si hay 2 y el limite es de 4" {
-    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe})
+    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
     orquesta.agregarMusico(maddalena)
     assert.equals(#{johann, giuseppe, maddalena}, orquesta.listaDeMusicos())
   }
 
   test "La orquesta esta bien conformada" {
-    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe, maddalena, wolfgang})
+    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
     assert.that(orquesta.estaBienConformada())
   }
 
@@ -81,17 +91,17 @@ describe "Pruebas Orquesta" {
     violinStagg.cantidadDeTremolo(9)
     violinStagg.hacerTremolo()
     giuseppe.instrumento(violinStagg)
-    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe, maddalena, wolfgang})
+    const orquesta = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{johann, giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
     assert.notThat(orquesta.estaBienConformada())
   }
 
   test "La orquesta es diversa" {
-    const orquesta = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{giuseppe, antonio, wolfgang})
+    const orquesta = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{giuseppe, antonio, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
     assert.that(orquesta.esDiversa())
   }
 
   test "La orquesta no es diversa" {
-    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{wolfgang, johann})
+    const orquesta = new Orquesta(cantidadMusicos = 2, listaDeMusicos = #{wolfgang, johann}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
     assert.notThat(orquesta.esDiversa())
   }
 }
@@ -103,13 +113,13 @@ describe "Pruebas instrumentos genericos" {
   }
 
   test "El costo de un instrumento de “cuerdas” cuando el número al azar es par, debe dar 14"{
-    const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
-    assert.equals(14,instrumentoDeCuerdas.costo(2))
+    const instrumento = new InstrumentoDePrueba(condicionAleatoriaDeCosto = 2)
+    assert.equals(14,instrumento.costo())
   }
 
   test "El costo de un instrumento de “cuerdas” cuando el número al azar es impar, debe dar 21" {
-    const instrumentoDeCuerdas = new Instrumento(familia = cuerdas)
-    assert.equals(21, instrumentoDeCuerdas.costo(3))
+    const instrumento = new InstrumentoDePrueba(condicionAleatoriaDeCosto = 3)
+    assert.equals(21, instrumento.costo())
   }
 
 
@@ -137,19 +147,22 @@ describe "Pruebas instrumentos genericos" {
 
 describe "Proceso de Revisión" {
   test "No se puede hacer el proceso de revisión de un instrumento si el técnico no es especialista en esa familia" {
-    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = cuerdas)
+    const prefiereCuerdas = new EnBaseAFamilia(familiaDeseada = cuerdas)
+    const tecnico = new Tecnico(nombre ="Lucas", preferencias = #{prefiereCuerdas})
     const instrumento = new Instrumento (familia = viento)
     assert.throwsExceptionWithMessage("No se puede hacer la revision", { instrumento.revisar(tecnico, 2) })
   }
 
 
   test "No se puede afinar un instrumento si pasó menos de una semana" {
-    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = cuerdas)
+    const prefiereCuerdas = new EnBaseAFamilia(familiaDeseada = cuerdas)
+    const tecnico = new Tecnico(nombre ="Lucas", preferencias = #{prefiereCuerdas})
     const instrumento = new Instrumento (familia = viento, verificaciones = [new Verificacion(tecnico = tecnico, fecha = 1)])
     assert.throwsExceptionWithMessage("No se puede hacer la revision", { instrumento.revisar(tecnico, 2) })
   }
   test "Al revisar el instrumento se genera una nueva revisión con fecha de hoy y el técnico correspondiente" {
-    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = cuerdas)
+    const prefiereCuerdas = new EnBaseAFamilia(familiaDeseada = cuerdas)
+    const tecnico = new Tecnico(nombre ="Lucas", preferencias = #{prefiereCuerdas})
     const instrumento = new Instrumento (familia = cuerdas)
     const fecha1 = new Date(day = 1, month = 2, year = 2000)
     instrumento.revisar(tecnico, fecha1)
@@ -157,7 +170,8 @@ describe "Proceso de Revisión" {
   }
 
   test "Al ejecutar el proceso de revisión para el piano Bechstein si inicialmente está desafinado al terminar queda afinado" {
-    const tecnico = new Tecnico(nombre ="Lucas", familiaQueSabeAfinar = percusion)
+    const prefierePercusion = new EnBaseAFamilia(familiaDeseada = percusion)
+    const tecnico = new Tecnico(nombre ="Lucas", preferencias = #{prefierePercusion})
     const piano = new PianoBechstein (familia = percusion)
     const fecha1 = new Date(day = 1, month = 2, year = 2000)
 
@@ -169,7 +183,8 @@ describe "Proceso de Revisión" {
   }
 
   test "Al ejecutar el proceso de revisión para la trompeta Jupiter si inicialmente está desafinada al terminar queda afinada" {
-    const tecnico = new Tecnico(nombre = "Lucas", familiaQueSabeAfinar = viento)
+    const prefiereViento = new EnBaseAFamilia(familiaDeseada = viento)
+    const tecnico = new Tecnico(nombre = "Lucas", preferencias = #{prefiereViento})
     const trompeta = new TrompetaJupiter (familia = viento, temperatura = 14)
     const fecha1 = new Date(day = 1, month = 2, year = 2000)
 
@@ -179,13 +194,15 @@ describe "Proceso de Revisión" {
   }
 
   test "Cuáles fueron las revisiones recientes para un instrumento que nunca fue revisado." {
-    const tecnico = new Tecnico(nombre = "Lucas", familiaQueSabeAfinar = viento)
+    const prefiereViento = new EnBaseAFamilia(familiaDeseada = viento)
+    const tecnico = new Tecnico(nombre = "Lucas", preferencias = #{prefiereViento})
     const trompeta = new TrompetaJupiter (familia = viento, temperatura = 14)
     assert.equals([], trompeta.obtenerRevisionesDesde(2))
   }
 
   test " Cuáles fueron las revisiones recientes para un instrumento que fue revisado hace más de dos meses y nuevamente hace un mes y hace menos de una semana." {
-    const tecnico = new Tecnico(nombre = "Lucas", familiaQueSabeAfinar = viento)
+    const prefiereViento = new EnBaseAFamilia(familiaDeseada = viento)
+    const tecnico = new Tecnico(nombre = "Lucas", preferencias = #{prefiereViento})
         
     const fecha1 = new Date(day = 1, month = 2, year = 2000)
     const verificacion1 = new Verificacion(tecnico = tecnico, fecha = fecha1)

@@ -10,6 +10,9 @@ const antonio = new Antonio(familiaPreferida = cuerdas, instrumento = pianoBechs
 const giuseppe = new Giuseppe(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster)
 const maddalena = new Maddalena(familiaPreferida = cuerdas, instrumento = violinStagg)
 
+const cuerdas = new Familia(nombre = "cuerdas", listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg })
+const percusion = new Familia(nombre = "percusion", listaDeInstrumentos = #{pianoBechstein})
+const viento = new Familia(nombre = "viento", listaDeInstrumentos = #{trompetaJupiter})
 
 class Instrumento{
 
@@ -17,7 +20,6 @@ class Instrumento{
   const property verificaciones = []
   
   method costo() = familia.longitud() * self.condicionAleatoriaDeCosto()
-  method costo(num) = familia.longitud() * self.condicionAleatoriaDeCosto(num)
   
   method condicionAleatoriaDeCosto(){
     if([1,2,3,4,5,6,7,8,9,10].anyOne().even())
@@ -26,24 +28,17 @@ class Instrumento{
       return 3
   }
 
-  method condicionAleatoriaDeCosto(num) {
-    if (num.even()) return 2
-    else return 3
-  }
-
     method esSensitivo() = familia.nombre().size() == 7
 
     method esCopado() = false
 
     method revisar(tecnico, fecha){
-
-      if(tecnico.sabeAfinarFamilia(familia) && self.pasoUnaSemanaDesdeLaUltimaVerificacion(fecha)){
+      if(tecnico.quiereAfinar(self) && self.pasoUnaSemanaDesdeLaUltimaVerificacion(fecha)){
         self.afinar()
         self.registrarVerificacion(tecnico, fecha)
       }
       else
         self.error("No se puede hacer la revision")
-
     }
 
     method pasoUnaSemanaDesdeLaUltimaVerificacion(fecha){
@@ -63,34 +58,18 @@ class Instrumento{
 
 }
 
-class Verificacion{
-
-  const property tecnico
-  const property fecha
-
-}
-
-class Tecnico {
-  const nombre
-  const familiaQueSabeAfinar
-  
-  method sabeAfinarFamilia(familia) = familia == familiaQueSabeAfinar
-
-}
-
 class GuitarraFenderStratocaster inherits Instrumento{
 
   var property color = "negro"
   const property estaAfinada = true
 
-  override method costo() =
-    if(self.color() == "negro"){
-      15
-    }
-    else{
-      10
-    }
-  
+  override method costo(){
+    if(self.color() == "negro")
+      return 15
+    else
+      return 10
+  }
+    
   method esValiosa() = true
 
   override method esSensitivo() = super() && self.costo() > 12
@@ -101,21 +80,22 @@ class TrompetaJupiter inherits Instrumento{
 
   var property tieneSordina = true
   const costoBase = 30
-  var property estaAfinada = false
   var property temperatura
 
   method estaAfinada() = temperatura >= 20 && temperatura <= 25
   
+  //DUDOSO. REVISAR
+
   override method afinar() {
       temperatura = [20,21,22,23,24,25].anyOne()
     }
 
-  override method costo() =
-    if(self.tieneSordina()){
-      costoBase + 5
-    }
+  override method costo(){
+    if(self.tieneSordina())
+      return costoBase + 5
     else
-      costoBase
+      return costoBase
+  }
 
   method esValiosa() = false
 
@@ -135,19 +115,12 @@ class PianoBechstein inherits Instrumento{
   
   override method esCopado() = habitacion.largo() > 6 || habitacion.ancho() > 6
 
-  override method afinar(){
+//DUDOSO. REVISAR
 
+  override method afinar(){
     ubicacion.ancho(8)
     ubicacion.largo(4)
-
   }
-
-}
-
-object habitacion{
-
-  var property ancho = 5
-  var property largo = 5
 
 }
 
@@ -160,11 +133,13 @@ class ViolinStagg inherits Instrumento{
 
   method hacerTremolo() {
     cantidadDeTremolo += 1
-    if(cantidadDeTremolo >= 10) estaAfinada = false
+    if(cantidadDeTremolo >= 10) 
+      estaAfinada = false
   }
   
   override method costo() = costoBase -
-    if(cantidadDeTremolo < 5) cantidadDeTremolo
+    if(cantidadDeTremolo < 5) 
+      cantidadDeTremolo
     else 5
   
   method esValiosa() = pintura == "laca Acrilica"
@@ -172,12 +147,110 @@ class ViolinStagg inherits Instrumento{
   override method afinar(){
     cantidadDeTremolo = 0
   }
+
+}
+
+class Verificacion{
+
+  const property tecnico
+  const property fecha
+
+}
+
+class Tecnico {
+
+  const nombre
+  var property preferencias = #{}
+  
+  method quiereAfinar(instrumento){
+    if(preferencias.size() > 1)
+      return true
+    else
+      return preferencias.all({p => p.condicion(instrumento)})
+  }
+  
+  method agregarPreferencia(preferencia){
+    preferencias.add(preferencia)
+  }
+
+  method quitarPreferencia(preferencia){
+    if(!preferencias.contains(preferencia)){
+      self.error("No se púede quitar una preferencia que no tiene el tecnico")
+    }
+    else{
+      preferencias.remove(preferencia)
+    }
+  }
+
+}
+
+class EnBaseAFamilia {
+
+  const property familiaDeseada 
+  
+  method condicion(instrumento) = instrumento.familia() == familiaDeseada
+  
+}
+
+object queSeanValiosos {
+
+  method condicion(instrumento) = instrumento.esValiosa()
+
+}
+
+object queTengaCostoImpar {
+
+  method condicion(instrumento){
+    return !(instrumento.costo().even())
+  }
+
+}
+
+//DUDOSO. REVISAR
+object combinada {
+
+  method condicion(instrumento) = true
+
+}
+
+object habitacion{
+
+  var property ancho = 5
+  var property largo = 5
+
+}
+
+object serUnico{
+
+  method condicionParaSumarse(orquesta, musico) = orquesta.listaDeMusicos().all({m => m.instrumento() != musico.instrumento()})
+  
+}
+
+object bienConformada{
+
+  method condicionParaSumarse(orquesta, musico) = orquesta.listaDeMusicos().all({m => m.esFeliz()})
+  
+}
+
+class SoloBFF{
+
+  const property listaBFF = []
+
+  method condicionParaSumarse(orquesta, musico) = listaBFF.all({m => orquesta.listaDeMusicos().contains(m)}) && orquesta.listaDeMusicos().all({mu => listaBFF.contains(mu)})
+  
+}
+
+object daLoMismo{
+
+  method condicionParaSumarse(orquesta, musico) = true
+
 }
 
 class Musico{
   
   const property familiaPreferida
   var property instrumento
+  const property preferencias = #{}
 
   method esExperto() = instrumento.familia() == familiaPreferida
 
@@ -185,13 +258,23 @@ class Musico{
 
   method tocaInstrumentoCopado() = instrumento.esCopado() 
 
-  
+  method quiereSumarse(orquesta) = preferencias.all({p => p.condicionParaSumarse(orquesta, self)})
+
+  method agregarPreferencia(preferencia){
+    preferencias.add(preferencia)
+  }
+
+  method quitarPreferencia(preferencia){
+    if(!preferencias.contains(preferencia))
+      self.error("No se púede quitar una preferencia que no tiene el musico")
+    else
+      preferencias.remove(preferencia)
+  }
 }
 
 class Johann inherits Musico {
 
   method tieneIntrumentoCaro() = instrumento.costo() > 20
-    
 
 }
 
@@ -210,11 +293,13 @@ class Antonio inherits Musico {
 class Giuseppe inherits Musico {
 
   override method esFeliz() = instrumento.estaAfinada()
+
 }
 
 class Maddalena inherits Musico {
 
   override method esFeliz() = instrumento.costo().even()
+
 }
 
 class AsociacionMusical{
@@ -225,67 +310,58 @@ class AsociacionMusical{
     musicos.add(musico)
   }
 
-  method quienesSonFelices(){
-
-    return musicos.filter({musico => musico.esFeliz()})
-  }
-
-}
-
-object cuerdas{
-  
-  const property listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg }
-  const property nombre = "Cuerdas"
-  method agregarInstrumento(instrumento) {
-    listaDeInstrumentos.add(instrumento)
-  }
-
-  //method longitud() = listaDeInstrumentos.size()
-
-  method longitud() = nombre.size()
+  method quienesSonFelices() = musicos.filter({musico => musico.esFeliz()})
   
 }
 
-object viento {
-  const property listaDeInstrumentos = #{trompetaJupiter}
-  const property nombre = "Viento"
+class Familia{
+
+  const property listaDeInstrumentos = #{}
+  const property nombre
+
   method agregarInstrumento(instrumento) {
     listaDeInstrumentos.add(instrumento)
   }
 
-  //method longitud() = listaDeInstrumentos.size()
-
   method longitud() = nombre.size()
+
 }
 
-object percusion {
-  const property listaDeInstrumentos = #{pianoBechstein}
-  const property nombre = "Percusion"
-  method agregarInstrumento(instrumento) {
-    listaDeInstrumentos.add(instrumento)
-  }
-
-  //method longitud() = listaDeInstrumentos.size()
-
-  method longitud() = nombre.size()
-}
 class Orquesta{
   
   var property cantidadMusicos 
   const property listaDeMusicos = []
 
-  method noSuperaElLimite() = listaDeMusicos.size() < cantidadMusicos 
+  var property presentacion
 
   method agregarMusico(musico) {
+    self.elMusicoNoEsta(musico)
+    self.noSuperaElLimite()
+    self.sumarMusico(musico)
+  }
+
+  method sumarMusico(musico){
+    if(musico.quiereSumarse(self)){
+      listaDeMusicos.add(musico)
+    }
+    else 
+    self.error("No se quiere sumar")
+  }
+
+  method noSuperaElLimite(){
+    if(listaDeMusicos.size() == cantidadMusicos)
+      self.error("Supera el limite de la lista")
+    else
+      return true
+  }
+
+  method elMusicoNoEsta(musico){
     if(listaDeMusicos.contains(musico)) 
       self.error("Este Musico ya esta en la lista")
-    if(self.noSuperaElLimite()){
-      listaDeMusicos.add(musico)
-      }
-    else {
-      self.error("Supera el limite de la lista")
-    }
+    else
+      return true
   }
+  
   method estaBienConformada() = listaDeMusicos.all({musico => musico.esFeliz()})
 
   method esDiversa() {
@@ -293,4 +369,46 @@ class Orquesta{
     return listaDeMusicos.map({musico => musico.instrumento().familia()}).size() == listaDeMusicos.map({musico => musico.instrumento().familia()}).asSet().size()
 
   }
+
+  method cobroPorPresentacion() = 10 *cantidadMusicos
+  
+}
+class Presentacion{
+
+  const property fecha
+  const property localidades
+
+}
+
+class Tipica inherits Orquesta{
+
+  override method cobroPorPresentacion() = super() + self.condicionSobreFinDeSemana()
+
+  method condicionSobreFinDeSemana(){
+    if(self.presentacionEsEnFinDeSemana())
+      return 30
+    else
+      return 20
+  }
+
+  method presentacionEsEnFinDeSemana(){
+    return !(presentacion.fecha().dayOfWeek())
+  }
+
+}
+
+class Estable inherits Orquesta{
+
+  override method cobroPorPresentacion() = super() + self.condicionSobreLocalidades()
+
+  method condicionSobreLocalidades(){
+    return (Presentacion.localidades()/5000).ceil()*5
+  }
+
+}
+
+class Camerata inherits Orquesta{
+
+  override method cobroPorPresentacion() = super() + 7
+  
 }
