@@ -84,8 +84,6 @@ class TrompetaJupiter inherits Instrumento{
 
   method estaAfinada() = temperatura >= 20 && temperatura <= 25
   
-  //DUDOSO. REVISAR
-
   override method afinar() {
       temperatura = [20,21,22,23,24,25].anyOne()
     }
@@ -114,8 +112,6 @@ class PianoBechstein inherits Instrumento{
   override method costo() = costoBase + super()
   
   override method esCopado() = habitacion.largo() > 6 || habitacion.ancho() > 6
-
-//DUDOSO. REVISAR
 
   override method afinar(){
     ubicacion.ancho(8)
@@ -162,12 +158,13 @@ class Tecnico {
   const nombre
   var property preferencias = #{}
   
-  method quiereAfinar(instrumento){
-    if(preferencias.size() > 1)
-      return true
-    else
-      return preferencias.all({p => p.condicion(instrumento)})
-  }
+/*
+Si la lista solo tiene una opreferencia, el metodo lo acepta y toma valo en base a esa unica preferencia
+Si la lista tiene mas de una preferencia (o sea es una preferencia combinada), con que alguna de las preferencias que la componen se cumpla, el metodo va a devolver true.
+Por ende, abarca todos los posibles caminos
+}*/
+
+  method quiereAfinar(instrumento) = preferencias.any({p => p.condicionDeCumplimiento(instrumento)})
   
   method agregarPreferencia(preferencia){
     preferencias.add(preferencia)
@@ -188,30 +185,22 @@ class EnBaseAFamilia {
 
   const property familiaDeseada 
   
-  method condicion(instrumento) = instrumento.familia() == familiaDeseada
+  method condicionDeCumplimiento(instrumento) = instrumento.familia() == familiaDeseada
   
 }
 
 object queSeanValiosos {
 
-  method condicion(instrumento) = instrumento.esValiosa()
+  method condicionDeCumplimiento(instrumento) = instrumento.esValiosa()
 
 }
 
 object queTengaCostoImpar {
 
-  method condicion(instrumento){
-    return !(instrumento.costo().even())
-  }
+  method condicionDeCumplimiento(instrumento) = !(instrumento.costo().even())
 
 }
 
-//DUDOSO. REVISAR
-object combinada {
-
-  method condicion(instrumento) = true
-
-}
 
 object habitacion{
 
@@ -220,7 +209,7 @@ object habitacion{
 
 }
 
-object serUnico{
+object serUnicoEnTocarInstrumento{
 
   method condicionParaSumarse(orquesta, musico) = orquesta.listaDeMusicos().all({m => m.instrumento() != musico.instrumento()})
   
@@ -345,7 +334,7 @@ class Orquesta{
       listaDeMusicos.add(musico)
     }
     else 
-    self.error("No se quiere sumar")
+      self.error("No se quiere sumar")
   }
 
   method noSuperaElLimite(){
@@ -364,13 +353,13 @@ class Orquesta{
   
   method estaBienConformada() = listaDeMusicos.all({musico => musico.esFeliz()})
 
-  method esDiversa() {
+  method esDiversa() = self.cantidadDeFamiliasDeInstrumentosDeMusicos() == self.cantidadDeFamiliasDeInstrumentosDeMusicosSinRepetidos()
 
-    return listaDeMusicos.map({musico => musico.instrumento().familia()}).size() == listaDeMusicos.map({musico => musico.instrumento().familia()}).asSet().size()
+  method cantidadDeFamiliasDeInstrumentosDeMusicos() = listaDeMusicos.map({musico => musico.instrumento().familia()}).size() 
 
-  }
+  method cantidadDeFamiliasDeInstrumentosDeMusicosSinRepetidos() = listaDeMusicos.map({musico => musico.instrumento().familia()}).asSet().size()
 
-  method cobroPorPresentacion() = 10 *cantidadMusicos
+  method cobroPorPresentacion() = 10 * listaDeMusicos.size()
   
 }
 class Presentacion{
@@ -391,9 +380,11 @@ class Tipica inherits Orquesta{
       return 20
   }
 
-  method presentacionEsEnFinDeSemana(){
-    return !(presentacion.fecha().dayOfWeek())
-  }
+  method presentacionEsEnFinDeSemana() = self.esSabado() || self.esDomingo()
+  
+  method esSabado() = presentacion.fecha().dayOfWeek() == "saturday"
+
+  method esDomingo() = presentacion.fecha().dayOfWeek() == "sunday"
 
 }
 
@@ -401,10 +392,8 @@ class Estable inherits Orquesta{
 
   override method cobroPorPresentacion() = super() + self.condicionSobreLocalidades()
 
-  method condicionSobreLocalidades(){
-    return (Presentacion.localidades()/5000).ceil()*5
-  }
-
+  method condicionSobreLocalidades() = (presentacion.localidades()/5000).ceil()*5
+  
 }
 
 class Camerata inherits Orquesta{

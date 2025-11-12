@@ -1,14 +1,13 @@
 import tp.*
 
-const musico1 = new Musico(familiaPreferida = cuerdas, instrumento = violinStagg, preferencias = #{serUnico})
+const musico1 = new Musico(familiaPreferida = cuerdas, instrumento = violinStagg, preferencias = #{serUnicoEnTocarInstrumento})
 const musico2 = new Musico(familiaPreferida = cuerdas, instrumento = violinStagg, preferencias = #{bienConformada})
 const musico3 = new Musico(familiaPreferida = viento , instrumento = trompetaJupiter, preferencias = #{listaDeBFF1})
 const musico4 = new Musico(familiaPreferida = viento , instrumento = trompetaJupiter, preferencias = #{bienConformada, listaDeBFF2})
 const musico5 = new Musico(familiaPreferida = percusion , instrumento = pianoBechstein, preferencias = #{daLoMismo})
 const musico6 = new Musico(familiaPreferida = percusion , instrumento = pianoBechstein, preferencias = #{bienConformada})
-const musico7 = new Musico(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster, preferencias = #{serUnico})
+const musico7 = new Musico(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster, preferencias = #{serUnicoEnTocarInstrumento})
 const musico8 = new Musico(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster, preferencias = #{bienConformada, listaDeBFF3})
-
 
 const orquesta1 = new Orquesta(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
 const orquesta2 = new Orquesta(cantidadMusicos = 3, listaDeMusicos = #{giuseppe, antonio}, presentacion = new Presentacion(fecha = new Date(day = 1, month = 2, year = 2000), localidades = 10000))
@@ -17,6 +16,22 @@ const orquestaBienConformada = new Orquesta(cantidadMusicos = 5, listaDeMusicos 
 const listaDeBFF1 = new SoloBFF(listaBFF = [giuseppe, maddalena, wolfgang])
 const listaDeBFF2 = new SoloBFF(listaBFF = [johann, giuseppe, maddalena, wolfgang])
 const listaDeBFF3 = new SoloBFF(listaBFF = [johann, wolfgang])
+
+const orquestaTipica1 = new Tipica(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 15, month = 11, year = 2025), localidades = 10000))
+const orquestaTipica2 = new Tipica(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 11, month = 11, year = 2025), localidades = 10000))
+
+const orquestaEstable1 = new Estable(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 15, month = 11, year = 2025), localidades = 12141))
+const orquestaEstable2 = new Estable(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 15, month = 11, year = 2025), localidades = 4910))
+
+
+const prefiereCuerdas = new EnBaseAFamilia(familiaDeseada = cuerdas)
+const prefierePercusion = new EnBaseAFamilia(familiaDeseada = percusion)
+const prefiereViento = new EnBaseAFamilia(familiaDeseada = viento)
+
+const tecnico1 = new Tecnico(nombre = "Lucas", preferencias = #{prefiereViento})
+const tecnico2 = new Tecnico(nombre = "Lucas", preferencias = #{queSeanValiosos})
+const tecnico3 = new Tecnico(nombre = "Lucas", preferencias = #{queTengaCostoImpar})
+const tecnico4 = new Tecnico(nombre = "Lucas", preferencias = #{queTengaCostoImpar, prefiereViento, queSeanValiosos})
 
 describe "Nuevas pruebas musicos a orquesta" {
   
@@ -66,19 +81,23 @@ describe "Nuevas pruebas musicos a orquesta" {
 
 describe "Pruebas orquestas tipicas, estables y cameratas" {
   
-  test "La orquesta típica cobra 40 chelines si la presentación es el fin de semana" {
-    
+  test "Una orquesta típica de 3 musicos cobra 60 chelines si la presentación es el fin de semana" {
+    assert.equals(60, orquestaTipica1.cobroPorPresentacion())
   }
 
-  test "Si la capacidad es de 12.141 personas, la orquesta estable cobra 15 chelines" {
-    
+  test "Una orquesta típica de 3 musicos cobra 50 chelines si la presentación es en la semana" {
+    assert.equals(50, orquestaTipica2.cobroPorPresentacion())
   }
 
-  test "Si la capacidad es de 4910 personas, la orquesta estable cobra 5 chelines" {
-    
+  test "Si la capacidad es de 12.141 personas, una orquesta estable compuesta por 3 musicos cobra 45 chelines" {
+    assert.equals(45, orquestaEstable1.cobroPorPresentacion())
   }
 
-  test "La camerata cobra un valor fijo de 7 chelines" {
+  test "Si la capacidad es de 4910 personas, una orquesta estable compuesta por 3 musicos cobra 35 chelines" {
+    assert.equals(35, orquestaEstable2.cobroPorPresentacion())
+  }
+
+  test "Una orquesta camerata de 3 musicos cobra 37 chelines" {
     
   }
 
@@ -87,7 +106,7 @@ describe "Pruebas orquestas tipicas, estables y cameratas" {
 describe "Nuevas pruebas en el proceso de revision" {
   
   test "El técnico quiere revisar el instrumento, porque tiene preferencia por aquellos que pertenezcan a la familia de viento" {
-    
+    assert.that(tecnico1.quiereAfinar(trompetaJupiter))
   }
   
   test "El técnico no quiere revisar el instrumento porque la familia del mismo no coincide con su preferencia" {
@@ -99,11 +118,11 @@ describe "Nuevas pruebas en el proceso de revision" {
   }
 
   test "El técnico no quiere reparar el instrumento porque el mismo no es valioso" {
-    
+    assert.notThat(tecnico2.quiereAfinar(trompetaJupiter))
   }
 
   test "El técnico quiere reparar el instrumento porque tiene preferencia por aquellos cuyo costo sea impar" {
-    
+    assert.that(tecnico3.quiereAfinar(trompetaJupiter))
   }
 
   test "El técnico no quiere reparar el instrumento porque su costo es par, y por ende no es de su preferencia" {
