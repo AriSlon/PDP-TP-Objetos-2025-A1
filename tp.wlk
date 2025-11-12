@@ -1,19 +1,14 @@
-const pianoBechstein = new PianoBechstein(familia = percusion)
+const pianoBechstein = new PianoBechstein(familia = percusion, ubicacion = habitacionGrande)
 const trompetaJupiter = new TrompetaJupiter(familia = viento, temperatura = 20)
 const guitarraFenderStratocaster = new GuitarraFenderStratocaster(familia = cuerdas)
 const violinStagg = new ViolinStagg(familia = cuerdas)
 const instrumentoGenerico = new Instrumento(familia = cuerdas)
 
-const johann = new Johann(familiaPreferida = cuerdas, instrumento = trompetaJupiter)
-const wolfgang = new Wolfgang(familiaPreferida = cuerdas, instrumento = trompetaJupiter)
-const antonio = new Antonio(familiaPreferida = cuerdas, instrumento = pianoBechstein)
-const giuseppe = new Giuseppe(familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster)
-const maddalena = new Maddalena(familiaPreferida = cuerdas, instrumento = violinStagg)
-
 const cuerdas = new Familia(nombre = "cuerdas", listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg })
 const percusion = new Familia(nombre = "percusion", listaDeInstrumentos = #{pianoBechstein})
 const viento = new Familia(nombre = "viento", listaDeInstrumentos = #{trompetaJupiter})
 
+const habitacionGrande = new Habitacion(ancho = 5, largo = 5)
 class Instrumento{
 
   const property familia
@@ -102,20 +97,19 @@ class TrompetaJupiter inherits Instrumento{
 
 class PianoBechstein inherits Instrumento{
 
-  var property costoBase = 2 * habitacion.ancho()
-  var property ubicacion = habitacion
+  var property costoBase = 2 * ubicacion.ancho()
+  var property ubicacion 
 
-  method estaAfinada() = (habitacion.largo() * habitacion.ancho()) > 20
+  method estaAfinada() = (ubicacion.largo() * ubicacion.ancho()) > 20
   
   method esValiosa() = self.estaAfinada()
   
   override method costo() = costoBase + super()
   
-  override method esCopado() = habitacion.largo() > 6 || habitacion.ancho() > 6
+  override method esCopado() = ubicacion.largo() > 6 || ubicacion.ancho() > 6
 
   override method afinar(){
-    ubicacion.ancho(8)
-    ubicacion.largo(4)
+    ubicacion = new Habitacion(ancho = 8, largo = 4)
   }
 
 }
@@ -159,7 +153,7 @@ class Tecnico {
   var property preferencias = #{}
   
 /*
-Si la lista solo tiene una opreferencia, el metodo lo acepta y toma valo en base a esa unica preferencia
+Si la lista solo tiene una preferencia, el metodo lo acepta y toma valor en base a esa unica preferencia.
 Si la lista tiene mas de una preferencia (o sea es una preferencia combinada), con que alguna de las preferencias que la componen se cumpla, el metodo va a devolver true.
 Por ende, abarca todos los posibles caminos
 }*/
@@ -202,10 +196,10 @@ object queTengaCostoImpar {
 }
 
 
-object habitacion{
+class Habitacion{
 
-  var property ancho = 5
-  var property largo = 5
+  var property ancho 
+  var property largo
 
 }
 
@@ -261,31 +255,32 @@ class Musico{
   }
 }
 
-class Johann inherits Musico {
+object johann inherits Musico (familiaPreferida = cuerdas, instrumento = trompetaJupiter) {
 
   method tieneIntrumentoCaro() = instrumento.costo() > 20
 
 }
 
-class Wolfgang inherits Musico {
+
+object wolfgang inherits Musico (familiaPreferida = cuerdas, instrumento = trompetaJupiter) {
   
   override method esFeliz() = johann.esFeliz()
 
 }
 
-class Antonio inherits Musico {
+
+object antonio inherits Musico (familiaPreferida = cuerdas, instrumento = pianoBechstein){
 
   override method esFeliz() = instrumento.esValiosa()
   
 }
-
-class Giuseppe inherits Musico {
+object giuseppe inherits Musico (familiaPreferida = cuerdas, instrumento = guitarraFenderStratocaster) {
 
   override method esFeliz() = instrumento.estaAfinada()
 
 }
 
-class Maddalena inherits Musico {
+object maddalena inherits Musico(familiaPreferida = cuerdas, instrumento = violinStagg) {
 
   override method esFeliz() = instrumento.costo().even()
 
@@ -321,8 +316,6 @@ class Orquesta{
   var property cantidadMusicos 
   const property listaDeMusicos = []
 
-  var property presentacion
-
   method agregarMusico(musico) {
     self.elMusicoNoEsta(musico)
     self.noSuperaElLimite()
@@ -340,26 +333,22 @@ class Orquesta{
   method noSuperaElLimite(){
     if(listaDeMusicos.size() == cantidadMusicos)
       self.error("Supera el limite de la lista")
-    else
-      return true
   }
 
   method elMusicoNoEsta(musico){
     if(listaDeMusicos.contains(musico)) 
       self.error("Este Musico ya esta en la lista")
-    else
-      return true
   }
   
   method estaBienConformada() = listaDeMusicos.all({musico => musico.esFeliz()})
 
-  method esDiversa() = self.cantidadDeFamiliasDeInstrumentosDeMusicos() == self.cantidadDeFamiliasDeInstrumentosDeMusicosSinRepetidos()
+  method esDiversa() = self.listaDefamiliasDeMusicos().size() == self.listaDefamiliasDeMusicos().asSet().size()
 
-  method cantidadDeFamiliasDeInstrumentosDeMusicos() = listaDeMusicos.map({musico => musico.instrumento().familia()}).size() 
+  method listaDefamiliasDeMusicos() = listaDeMusicos.map({musico => musico.instrumento().familia()})
 
-  method cantidadDeFamiliasDeInstrumentosDeMusicosSinRepetidos() = listaDeMusicos.map({musico => musico.instrumento().familia()}).asSet().size()
+  method cobroPorPresentacion(presentacion) = 10 * listaDeMusicos.size() + self.condicionDeCobroExtra(presentacion)
 
-  method cobroPorPresentacion() = 10 * listaDeMusicos.size()
+  method condicionDeCobroExtra(presentacion) = {}
   
 }
 class Presentacion{
@@ -371,33 +360,25 @@ class Presentacion{
 
 class Tipica inherits Orquesta{
 
-  override method cobroPorPresentacion() = super() + self.condicionSobreFinDeSemana()
-
-  method condicionSobreFinDeSemana(){
-    if(self.presentacionEsEnFinDeSemana())
+  override method condicionDeCobroExtra(presentacion) {
+    if(self.presentacionEsEnFinDeSemana(presentacion))
       return 30
     else
       return 20
   }
 
-  method presentacionEsEnFinDeSemana() = self.esSabado() || self.esDomingo()
-  
-  method esSabado() = presentacion.fecha().dayOfWeek() == "saturday"
-
-  method esDomingo() = presentacion.fecha().dayOfWeek() == "sunday"
+  method presentacionEsEnFinDeSemana(presentacion) = presentacion.fecha().isWeekendDay()
 
 }
 
 class Estable inherits Orquesta{
 
-  override method cobroPorPresentacion() = super() + self.condicionSobreLocalidades()
-
-  method condicionSobreLocalidades() = (presentacion.localidades()/5000).ceil()*5
+  override method condicionDeCobroExtra(presentacion) = ((presentacion.localidades()/5000).ceil())*5
   
 }
 
 class Camerata inherits Orquesta{
 
-  override method cobroPorPresentacion() = super() + 7
+  override method condicionDeCobroExtra(presentacion) = 7
   
 }

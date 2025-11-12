@@ -68,8 +68,8 @@ describe "Pruebas de piano" {
   }
 
   test "El piano en una habitación chica (de 20 metros cuadrados) no está afinado" {
-    habitacion.ancho(5)
-    habitacion.largo(4)
+    const nuevaHabitachion = new Habitacion(ancho = 5, largo = 4)
+    pianoBechstein.ubicacion(nuevaHabitachion)
     assert.notThat(pianoBechstein.estaAfinada())
   }
 
@@ -82,8 +82,8 @@ describe "Pruebas de piano" {
   }
 
   test "El piano movido a una habitación chica (de 20 metros cuadrados) no es valioso" {
-    habitacion.ancho(5)
-    habitacion.largo(4)
+    const nuevaHabitachion = new Habitacion(ancho = 5, largo = 4)
+    pianoBechstein.ubicacion(nuevaHabitachion)
     assert.notThat(pianoBechstein.esValiosa())
   }
 }
@@ -152,8 +152,8 @@ describe "Pruebas de musicos" {
   }
 
   test "Giuseppe no es feliz con un piano Bechstein en una habitación de un metro cuadrado" {
-    habitacion.ancho(1)
-    habitacion.largo(1)
+    const nuevaHabitachion = new Habitacion(ancho = 1, largo = 1)
+    pianoBechstein.ubicacion(nuevaHabitachion)
     giuseppe.instrumento(pianoBechstein)
     assert.notThat(giuseppe.esFeliz())
   }
