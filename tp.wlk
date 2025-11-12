@@ -1,10 +1,7 @@
 const pianoBechstein = new PianoBechstein(familia = percusion, ubicacion = habitacionGrande)
 const trompetaJupiter = new TrompetaJupiter(familia = viento, temperatura = 20)
-const trompetaJupiter2 = new TrompetaJupiter(tieneSordina = false, familia = viento, temperatura = 20)
 const guitarraFenderStratocaster = new GuitarraFenderStratocaster(familia = cuerdas)
-const guitarraFenderStratocaster2 = new GuitarraFenderStratocaster(color = "blanco", familia = cuerdas)
 const violinStagg = new ViolinStagg(familia = cuerdas)
-const violinStagg2 = new ViolinStagg(familia = cuerdas, pintura = "Vinílica")
 const instrumentoGenerico = new Instrumento(familia = cuerdas)
 
 const cuerdas = new Familia(nombre = "cuerdas", listaDeInstrumentos = #{guitarraFenderStratocaster, violinStagg })
