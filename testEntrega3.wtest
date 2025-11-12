@@ -22,7 +22,7 @@ const orquestaTipica2 = new Tipica(cantidadMusicos = 4, listaDeMusicos = #{giuse
 
 const orquestaEstable1 = new Estable(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 15, month = 11, year = 2025), localidades = 12141))
 const orquestaEstable2 = new Estable(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena, wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 15, month = 11, year = 2025), localidades = 4910))
-
+const orquestaCamerata = new Camerata(cantidadMusicos = 4, listaDeMusicos = #{giuseppe, maddalena,wolfgang}, presentacion = new Presentacion(fecha = new Date(day = 15, month = 11, year = 2025), localidades = 4910))
 
 const prefiereCuerdas = new EnBaseAFamilia(familiaDeseada = cuerdas)
 const prefierePercusion = new EnBaseAFamilia(familiaDeseada = percusion)
@@ -32,6 +32,8 @@ const tecnico1 = new Tecnico(nombre = "Lucas", preferencias = #{prefiereViento})
 const tecnico2 = new Tecnico(nombre = "Lucas", preferencias = #{queSeanValiosos})
 const tecnico3 = new Tecnico(nombre = "Lucas", preferencias = #{queTengaCostoImpar})
 const tecnico4 = new Tecnico(nombre = "Lucas", preferencias = #{queTengaCostoImpar, prefiereViento, queSeanValiosos})
+
+const trompJupiter = new TrompetaJupiter(familia = viento, temperatura = 20)
 
 describe "Nuevas pruebas musicos a orquesta" {
   
@@ -98,7 +100,7 @@ describe "Pruebas orquestas tipicas, estables y cameratas" {
   }
 
   test "Una orquesta camerata de 3 musicos cobra 37 chelines" {
-    
+    assert.equals(37, orquestaCamerata.cobroPorPresentacion())
   }
 
 }
@@ -110,11 +112,11 @@ describe "Nuevas pruebas en el proceso de revision" {
   }
   
   test "El técnico no quiere revisar el instrumento porque la familia del mismo no coincide con su preferencia" {
-    
+    assert.notThat(tecnico1.quiereAfinar(pianoBechstein))
   }
 
   test "El técnico quiere reparar el instrumento porque tiene preferencia por aquellos que sean valiosos" {
-    
+    assert.that(tecnico2.quiereAfinar(guitarraFenderStratocaster))
   }
 
   test "El técnico no quiere reparar el instrumento porque el mismo no es valioso" {
@@ -126,15 +128,15 @@ describe "Nuevas pruebas en el proceso de revision" {
   }
 
   test "El técnico no quiere reparar el instrumento porque su costo es par, y por ende no es de su preferencia" {
-    
+    assert.notThat(tecnico3.quiereAfinar(trompetaJupiter2))
   }
 
 test "El técnico quiere reparar el instrumento, porque el mismo cumple con al menos 1 de las siguientes condiciones: que sea de viento, que sea valioso, o que su costo sea impar" {
-    
+    assert.that(tecnico4.quiereAfinar(guitarraFenderStratocaster2))
   }
 
 test "El técnico no quiere reparar el instrumento porque no es de viento, no es valioso y su costo es par" {
-    
+    assert.notThat(tecnico4.quiereAfinar(violinStagg2))
 }
 }
 
